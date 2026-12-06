@@ -10,7 +10,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  cached_network_image: ^4.0.7
+  cached_network_image: ^4.1.1
   flutter:
     sdk: flutter
   flutter_localizations:
