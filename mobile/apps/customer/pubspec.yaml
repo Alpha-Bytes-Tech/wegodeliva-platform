@@ -16,7 +16,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_riverpod: ^3.4.3
-  geolocator: ^14.1.2
+  geolocator: ^14.2.0
   go_router: ^18.1.2
   intl: ^0.20.3
   url_launcher: ^6.3.3
