@@ -11,6 +11,7 @@ resolution: workspace
 
 dependencies:
   cached_network_image: ^4.0.7
+  dio: ^5.11.1
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -19,8 +20,10 @@ dependencies:
   geolocator: ^14.1.2
   go_router: ^18.1.2
   google_maps_flutter: ^2.20.1
+  image_picker: ^1.2.4
   intl: ^0.20.3
   realtime_client: ^2.13.2
+  share_plus: ^13.3.1
   url_launcher: ^6.3.3
   wegodeliva_auth:
     path: ../../packages/auth
@@ -33,7 +36,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  dio: ^5.11.1
 
 flutter:
   generate: true

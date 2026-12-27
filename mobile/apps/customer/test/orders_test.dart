@@ -9,6 +9,7 @@ import 'package:wegodeliva_core/wegodeliva_core.dart';
 
 import 'checkout_flow_test.dart' show go;
 import 'discover_test.dart' show signedIn, tapOn;
+import 'support/fake_account.dart';
 import 'support/fake_orders.dart';
 import 'support/harness.dart';
 
@@ -257,25 +258,36 @@ void main() {
     await leave(tester, h);
   });
 
-  testWidgets('reports a problem as a support ticket', (tester) async {
+  testWidgets('reports a problem about the order with a photo', (tester) async {
     final h = await withOrder(tester, orderJson(status: 'delivered'));
     await go(tester, h, '/o/WGD-ABC123');
 
     await tapOn(tester, find.text('Report a problem'));
+    expect(find.text('About order WGD-ABC123'), findsOneWidget);
+    expect(find.text('An order'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'short');
-    await tester.tap(find.text('Send'));
-    await tester.pumpAndSettle();
+    await tapOn(tester, find.text('Send'));
     expect(find.textContaining('at least 10 characters'), findsOneWidget);
-    expect(h.orders.reports, isEmpty);
+    expect(h.account.openTickets, isEmpty);
 
+    h.pickedPhotos.add(testPhoto);
+    await tapOn(tester, find.text('Add photo'));
+    expect(find.text('Photo 1'), findsOneWidget);
     await tester.enterText(
       find.byType(TextField),
       'One pack of rice was missing.',
     );
-    await tester.tap(find.text('Send'));
-    await tester.pumpAndSettle();
-    expect(h.orders.reports.single.message, 'One pack of rice was missing.');
-    expect(find.text('Thanks. Support will get back to you.'), findsOneWidget);
+    await tapOn(tester, find.text('Send'));
+
+    final ticket = h.account.openTickets.single;
+    expect(ticket.message, 'One pack of rice was missing.');
+    expect(ticket.orderCode, 'WGD-ABC123');
+    expect(ticket.category, 'order');
+    expect(ticket.photos, ['support_photo/1.jpg']);
+    expect(h.account.slots.single.kind, 'support_photo');
+    // The new report opens.
+    expect(find.text('Your report'), findsOneWidget);
+    expect(find.text('Open'), findsOneWidget);
   });
 
   testWidgets('order again fills the cart and says what is no longer sold', (

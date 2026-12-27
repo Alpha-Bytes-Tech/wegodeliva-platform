@@ -316,11 +316,13 @@ class OrdersRepository {
     String? kind,
     String? state,
     String? cursor,
+    int? perPage,
   }) async {
     final query = {
       'kind': ?kind,
       'state': ?state,
       'cursor': ?cursor,
+      'per_page': ?perPage?.toString(),
     }.entries.map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}');
     final body = await _client.getEnvelope(
       '/me/orders${query.isEmpty ? '' : '?${query.join('&')}'}',
@@ -364,15 +366,6 @@ class OrdersRepository {
           for (final e in products.entries)
             {'product_id': e.key, ...json(e.value)},
         ],
-    });
-  }
-
-  /// "Report a problem" opens a support ticket about this order.
-  Future<void> reportProblem(String code, String message) async {
-    await _client.postJson('/me/support-tickets', {
-      'category': 'order',
-      'order_code': code,
-      'message': message,
     });
   }
 }

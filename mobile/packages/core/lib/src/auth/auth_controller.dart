@@ -107,6 +107,11 @@ class AuthController extends Notifier<AuthState> {
     state = SignedIn(session.user);
   }
 
+  /// The signed-in user's details changed (e.g. a profile edit): show the new ones.
+  void userUpdated(AuthUser user) {
+    if (state is SignedIn) state = SignedIn(user);
+  }
+
   /// The server rejected the stored token (401, or 403 `account_suspended`) on any request:
   /// forget it and sign out locally. Called by the API client.
   Future<void> sessionRejected() async {

@@ -94,7 +94,6 @@ class FakeOrdersRepository implements OrdersRepository {
   final lists = <({String? kind, String? state, String? cursor})>[];
   final cancelled = <({String code, String? reason})>[];
   final reviews = <Map<String, Object?>>[];
-  final reports = <({String code, String message})>[];
   int liveCalls = 0;
 
   /// Pages for each tab, keyed by `kind/state`.
@@ -117,6 +116,7 @@ class FakeOrdersRepository implements OrdersRepository {
     String? kind,
     String? state,
     String? cursor,
+    int? perPage,
   }) async {
     lists.add((kind: kind, state: state, cursor: cursor));
     final key = '$kind/$state';
@@ -196,10 +196,6 @@ class FakeOrdersRepository implements OrdersRepository {
       },
     ];
   }
-
-  @override
-  Future<void> reportProblem(String code, String message) async =>
-      reports.add((code: code, message: message));
 }
 
 /// Live updates on demand: a test calls [push] to say an order changed.

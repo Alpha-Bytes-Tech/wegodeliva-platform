@@ -46,7 +46,11 @@ GoRouter createAuthRouter(
     'Give a homeBuilder or a homeRoute',
   );
   final refresh = ValueNotifier<int>(0);
-  ref.listen<AuthState>(authControllerProvider, (_, _) => refresh.value++);
+  // Redirects depend only on the kind of state (signed in, out, offline…), not on the user's
+  // details: a profile edit must not re-run them.
+  ref.listen<AuthState>(authControllerProvider, (previous, next) {
+    if (previous.runtimeType != next.runtimeType) refresh.value++;
+  });
   ref.onDispose(refresh.dispose);
 
   String withFrom(String path, GoRouterState state) {

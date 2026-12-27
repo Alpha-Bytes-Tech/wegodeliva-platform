@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:wegodeliva_core/wegodeliva_core.dart';
 import 'package:wegodeliva_ui/wegodeliva_ui.dart';
 
+import '../account/inbox_screen.dart';
+import '../account/profile_screens.dart';
+import '../account/support_screens.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../settings/theme_mode.dart';
-import '../update/update_gate.dart';
 
-/// Profile (spec 09 §9.7). Account details, appearance, help and legal pages, sign out.
-/// Editing the profile, addresses, referrals and support tickets come in 3.6.
+/// Profile (spec 09 §9.7): account, notifications, referrals, favourites, addresses, help,
+/// appearance, legal pages, password, sign out and delete account.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -20,8 +22,10 @@ class ProfileScreen extends ConsumerWidget {
     final user = auth is SignedIn ? auth.user : null;
     final settings = ref.watch(appSettingsProvider).value;
     final mode = ref.watch(themeModeProvider);
-    final whatsapp = settings?.support.whatsapp;
     final installed = ref.watch(appConfigProvider).appVersion;
+    final account = ref.watch(accountProvider).value;
+    final unread = ref.watch(inboxProvider).value?.unread ?? 0;
+    final referrals = settings?.features['referrals'] ?? false;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tabProfile)),
@@ -29,13 +33,49 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           if (user != null)
             ListTile(
-              leading: CircleAvatar(
-                child: Text(
-                  user.name.isEmpty ? '?' : user.name[0].toUpperCase(),
-                ),
-              ),
+              leading: account == null
+                  ? CircleAvatar(
+                      child: Text(
+                        user.name.isEmpty ? '?' : user.name[0].toUpperCase(),
+                      ),
+                    )
+                  : AccountAvatar(account: account),
               title: Text(user.name),
               subtitle: Text(user.email),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AccountRoutes.edit),
+            ),
+          if (account?.phoneConfirmationRequired ?? false)
+            Card(
+              margin: const EdgeInsets.symmetric(
+                horizontal: WgdSpacing.md,
+                vertical: WgdSpacing.xs,
+              ),
+              child: ListTile(
+                leading: const Icon(Icons.phone_android),
+                title: Text(l10n.confirmPhoneTitle),
+                subtitle: Text(l10n.confirmPhoneShort),
+                onTap: () => showDialog<bool>(
+                  context: context,
+                  builder: (_) => const ConfirmPhoneDialog(),
+                ),
+              ),
+            ),
+          ListTile(
+            leading: Badge(
+              isLabelVisible: unread > 0,
+              label: Text('$unread'),
+              child: const Icon(Icons.notifications_none),
+            ),
+            title: Text(l10n.inboxTitle),
+            subtitle: unread > 0 ? Text(l10n.unreadCount(unread)) : null,
+            onTap: () => context.push(AccountRoutes.inbox),
+          ),
+          if (referrals)
+            ListTile(
+              leading: const Icon(Icons.card_giftcard),
+              title: Text(l10n.referTitle),
+              onTap: () => context.push(AccountRoutes.referrals),
             ),
           ListTile(
             leading: const Icon(Icons.favorite_border),
@@ -83,22 +123,18 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const Divider(),
-          if (whatsapp != null && whatsapp.isNotEmpty)
-            ListTile(
-              leading: const Icon(Icons.support_agent),
-              title: Text(l10n.chatOnWhatsApp),
-              onTap: () => ref.read(linkOpenerProvider)(
-                Uri.parse(
-                  'https://wa.me/${whatsapp.replaceAll(RegExp(r'\D'), '')}',
-                ),
-              ),
-            ),
+          ListTile(
+            leading: const Icon(Icons.support_agent),
+            title: Text(l10n.supportTitle),
+            onTap: () => context.push(SupportRoutes.home),
+          ),
           for (final page in settings?.pages ?? const <PageLink>[])
-            ListTile(
-              leading: const Icon(Icons.description_outlined),
-              title: Text(page.title),
-              onTap: () => context.push('/pages/${page.slug}'),
-            ),
+            if (page.slug != 'faq')
+              ListTile(
+                leading: const Icon(Icons.description_outlined),
+                title: Text(page.title),
+                onTap: () => context.push('/pages/${page.slug}'),
+              ),
           if (settings != null && settings.canUpdate(installed))
             ListTile(
               leading: const Icon(Icons.system_update),
@@ -106,9 +142,26 @@ class ProfileScreen extends ConsumerWidget {
             ),
           const Divider(),
           ListTile(
+            leading: const Icon(Icons.lock_outline),
+            title: Text(
+              account?.hasPassword ?? true
+                  ? l10n.changePassword
+                  : l10n.setPassword,
+            ),
+            onTap: () => context.push(AccountRoutes.password),
+          ),
+          ListTile(
             leading: const Icon(Icons.logout),
             title: Text(l10n.signOut),
             onTap: () => ref.read(authControllerProvider.notifier).signOut(),
+          ),
+          ListTile(
+            leading: Icon(
+              Icons.delete_outline,
+              color: Theme.of(context).colorScheme.error,
+            ),
+            title: Text(l10n.deleteAccount),
+            onTap: () => context.push(AccountRoutes.delete),
           ),
           Padding(
             padding: const EdgeInsets.all(WgdSpacing.md),

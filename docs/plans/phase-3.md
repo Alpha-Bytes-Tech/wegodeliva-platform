@@ -62,7 +62,7 @@ and unit and widget tests for cart, checkout and tracking.
 
 ## Notes from 3.2 (app foundations)
 
-- **Navigation:** Home, Search, Orders, Wallet and Profile tabs (go_router `StatefulShellRoute`, one stack per tab; tapping the current tab returns to its first screen). Search, Orders and Wallet show "coming soon" until 3.3, 3.5 and 3.6 (Search and Orders now built).
+- **Navigation:** Home, Search, Orders, Wallet and Profile tabs (go_router `StatefulShellRoute`, one stack per tab; tapping the current tab returns to its first screen). Search, Orders and Wallet were placeholders until 3.3, 3.5 and 3.6; all three are now built.
 - **Sign-up added:** the app had sign-in only, so new customers could not create an account. The customer app now has "Create an account": name, email, Nigerian mobile number, optional referral code and the terms (readable while signed out). The server's code arrives by email and the user goes straight to the code screen. The vendor and rider apps keep sign-in only.
 - **Deep links:**
   - `/r/{code}` keeps the referral code for sign-up.
@@ -148,4 +148,20 @@ and unit and widget tests for cart, checkout and tracking.
   - **Fallback:** if live updates are off or the channel drops, the app reads the order every 30 seconds while the screen is open, and again whenever the app comes back to the foreground. Push notifications (Phase 2) still arrive; tapping them in the app waits for FCM wiring.
   - The policy that lets a token read only its listed channels is `supabase/migrations/20261227090000_realtime_private_channels.sql`. **Not yet applied to staging** (needs the owner's go-ahead).
 - **Rating:** store (with a comment), rider (if there was one) and each item, each once, within the review window. Stars left at zero are not sent.
-- **Not in 3.5:** the "order again" strip on Home (needs a small "recent orders" endpoint; planned with 3.6).
+- **Not in 3.5:** the "order again" strip on Home (built in 3.6 on the existing orders list, no new endpoint needed).
+
+### 3.6 notes (wallet, referrals, profile, inbox, support)
+
+- **Wallet tab:** balance, KYC tier, daily top-up limit, maximum balance and what can still be added today. Tiers below 2 see "higher limits with BVN or NIN are coming soon" (owner decision: no verification provider yet). No withdraw button.
+  - History filters: all, money in, money out. Backend: `GET /me/wallet/transactions?direction=credit|debit` (new filter, tested).
+  - **Top up:** quick amounts (₦1,000 to ₦10,000) or a custom amount, checked against the minimum and today's allowance; choice of Paystack or Flutterwave when both are on. Shown only when `features.wallet_topups` is on and a gateway is enabled. Sends an idempotency key; opens the gateway page in the in-app browser; confirms with `POST /me/payments/{ref}/verify` on return, on resume or by "I've paid — check now". The gateway's return link (`/payment/return`) goes back to the top-up being paid.
+- **Refer and earn** (when `features.referrals` is on): code with copy, share link (system share sheet), how it works, amount earned and the people who joined (waiting / reward paid / no reward).
+- **Notifications inbox:** unread count on Profile, list with "Show more", mark all read, and tapping an item marks it read and opens its order or support report.
+- **Profile:** edit name, phone (needs the current password when the account has one), photo (upload or remove) and email (code sent to the new address). Set or change password. **Delete account:** explains what happens, lists what blocks it (order in progress, wallet balance), then a code by email; on success the session is cleared locally.
+  - **Phone re-confirmation (ADR 0012):** when `phone_confirmation_required` is true, Profile shows a card that opens the confirm-phone dialog.
+  - The router now re-runs its sign-in redirect only when the sign-in state changes, not when the user's details change (a profile edit used to bounce the screen).
+- **Help and support:** WhatsApp, email, FAQ (the `faq` page), report a problem (category, optional order, message of 10+ characters, up to 5 photos uploaded once to private storage) and my reports with status and support's reply. The order screen's "Report a problem" now opens this form with the order filled in.
+- **Help and legal pages** show simple Markdown: headings, bullet and numbered lists, paragraphs and bold.
+- **Home "order again" strip:** up to five recent delivered orders, one per store, from `GET /me/orders?kind=orders&state=past`; tapping one uses the same "order again" as the order screen. Hidden when there are none.
+- **iOS:** photo library and camera usage descriptions added to `Info.plist`.
+

@@ -11,9 +11,10 @@ import '../catalogue/widgets.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../location/address_chip.dart';
 import '../location/delivery_location.dart';
+import '../orders/order_again_strip.dart';
 
-/// Home (spec 09 §9.2): address chip, search, banners, store types, open near you, featured.
-/// The reorder strip arrives with the orders list (3.5).
+/// Home (spec 09 §9.2): address chip, search, banners, store types, order again, open near
+/// you, featured.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -117,6 +118,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            const SliverToBoxAdapter(child: OrderAgainStrip()),
             if (location.hasValue && location.value == null)
               SliverFillRemaining(
                 hasScrollBody: false,
