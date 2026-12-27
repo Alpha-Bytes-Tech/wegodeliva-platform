@@ -16,6 +16,8 @@ const settingsJson = {
     'features': {'parcels': true, 'referrals': false},
     'payment_methods': {'wallet': true, 'paystack': false},
     'support': {'whatsapp': '+2348012345678', 'email': 'help@example.com'},
+    'limits': {'parcel_max_stops': 4},
+    'booking_cancellation': {'free_until_hours': 12, 'late_fee_percent': 50},
     'support_categories': ['order', 'other'],
     'pages': [
       {'slug': 'terms', 'title': 'Terms'},
@@ -77,6 +79,9 @@ void main() {
       expect(settings.supportCategories, ['order', 'other']);
       expect(settings.pages.single.title, 'Terms');
       expect(settings.onboarding.single.subtitle, 'Food to parcels');
+      expect(settings.parcelMaxStops, 4);
+      expect(settings.freeCancelHours, 12);
+      expect(settings.lateCancelFeePercent, 50);
       expect(settings.mustUpdate('1.1.9'), isTrue);
       expect(settings.mustUpdate('1.2.0'), isFalse);
       expect(settings.canUpdate('1.3.0'), isTrue);
@@ -132,6 +137,8 @@ void main() {
       );
       expect(await repositoryWith(failing, store).cachedSettings(), isNull);
       expect(AppSettings.fromJson(const {}).minVersion, '0.0.0');
+      expect(AppSettings.fromJson(const {}).parcelMaxStops, 2);
+      expect(AppSettings.fromJson(const {}).freeCancelHours, isNull);
     },
   );
 
@@ -143,17 +150,47 @@ void main() {
     expect(await store.read('k'), isNull);
   });
 
-  test('returns the whole body for paginated lists, and errors as ApiException', () async {
-    final ok = FakeAdapter((_) => FakeAdapter.json(200, {'data': [1], 'meta': {'next_cursor': 'abc'}}));
-    final client = ApiClient(config: config, tokenStorage: InMemoryTokenStorage(), dio: Dio()..httpClientAdapter = ok, logger: AppLogger(enabled: false));
-    expect((await client.getEnvelope('/x'))['meta'], {'next_cursor': 'abc'});
+  test(
+    'returns the whole body for paginated lists, and errors as ApiException',
+    () async {
+      final ok = FakeAdapter(
+        (_) => FakeAdapter.json(200, {
+          'data': [1],
+          'meta': {'next_cursor': 'abc'},
+        }),
+      );
+      final client = ApiClient(
+        config: config,
+        tokenStorage: InMemoryTokenStorage(),
+        dio: Dio()..httpClientAdapter = ok,
+        logger: AppLogger(enabled: false),
+      );
+      expect((await client.getEnvelope('/x'))['meta'], {'next_cursor': 'abc'});
 
-    final notFound = FakeAdapter((_) => FakeAdapter.json(404, {'error': {'code': 'not_found', 'message': 'Nope'}}));
-    final failing = ApiClient(config: config, tokenStorage: InMemoryTokenStorage(), dio: Dio()..httpClientAdapter = notFound, logger: AppLogger(enabled: false));
-    await expectLater(failing.getEnvelope('/x'), throwsA(isA<ApiException>().having((e) => e.code, 'code', 'not_found')));
+      final notFound = FakeAdapter(
+        (_) => FakeAdapter.json(404, {
+          'error': {'code': 'not_found', 'message': 'Nope'},
+        }),
+      );
+      final failing = ApiClient(
+        config: config,
+        tokenStorage: InMemoryTokenStorage(),
+        dio: Dio()..httpClientAdapter = notFound,
+        logger: AppLogger(enabled: false),
+      );
+      await expectLater(
+        failing.getEnvelope('/x'),
+        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'not_found')),
+      );
 
-    final odd = FakeAdapter((_) => FakeAdapter.json(200, [1, 2]));
-    final weird = ApiClient(config: config, tokenStorage: InMemoryTokenStorage(), dio: Dio()..httpClientAdapter = odd, logger: AppLogger(enabled: false));
-    await expectLater(weird.getEnvelope('/x'), throwsA(isA<ApiException>()));
-  });
+      final odd = FakeAdapter((_) => FakeAdapter.json(200, [1, 2]));
+      final weird = ApiClient(
+        config: config,
+        tokenStorage: InMemoryTokenStorage(),
+        dio: Dio()..httpClientAdapter = odd,
+        logger: AppLogger(enabled: false),
+      );
+      await expectLater(weird.getEnvelope('/x'), throwsA(isA<ApiException>()));
+    },
+  );
 }

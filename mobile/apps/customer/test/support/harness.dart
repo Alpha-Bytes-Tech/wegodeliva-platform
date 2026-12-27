@@ -1,6 +1,7 @@
 import 'package:customer_app/account/account_repository.dart';
 import 'package:customer_app/account/referrals_screen.dart';
 import 'package:customer_app/addresses/address_repository.dart';
+import 'package:customer_app/bookings/booking_repository.dart';
 import 'package:customer_app/addresses/pin_map.dart';
 import 'package:customer_app/app.dart';
 import 'package:customer_app/cart/cart_screen.dart';
@@ -10,6 +11,7 @@ import 'package:customer_app/catalogue/catalogue_providers.dart';
 import 'package:customer_app/catalogue/catalogue_repository.dart';
 import 'package:customer_app/discover/product_screen.dart';
 import 'package:customer_app/location/delivery_location.dart';
+import 'package:customer_app/parcels/parcel_repository.dart';
 import 'package:customer_app/orders/order_controller.dart';
 import 'package:customer_app/orders/orders_repository.dart';
 import 'package:customer_app/orders/tracking_map.dart';
@@ -22,6 +24,7 @@ import 'fake_catalogue.dart';
 import 'fake_account.dart';
 import 'fake_checkout.dart';
 import 'fake_orders.dart';
+import 'fake_parcels.dart';
 
 class FakeAuthRepository implements AuthRepository {
   int logouts = 0;
@@ -99,7 +102,15 @@ AppSettings settings({String minVersion = '1.0.0', String latest = '1.0.0'}) =>
         'latest_version': latest,
         'store_urls': {'android': 'https://play.example/wgd'},
       },
-      'features': {'referrals': true, 'wallet_topups': true},
+      'features': {
+        'referrals': true,
+        'wallet_topups': true,
+        'parcels': true,
+        'multi_stop_parcels': true,
+        'service_bookings': true,
+      },
+      'limits': {'parcel_max_stops': 3},
+      'booking_cancellation': {'free_until_hours': 12, 'late_fee_percent': 50},
       'payment_methods': {
         'paystack': true,
         'flutterwave': true,
@@ -136,6 +147,8 @@ class Harness {
        checkout = FakeCheckoutRepository(),
        orders = FakeOrdersRepository(),
        account = FakeAccountRepository(),
+       parcels = FakeParcelRepository(),
+       bookings = FakeBookingRepository(),
        live = FakeLiveSource(),
        storage = InMemoryTokenStorage(token),
        store = InMemoryKeyValueStore(),
@@ -171,6 +184,8 @@ class Harness {
         catalogueRepositoryProvider.overrideWithValue(this.catalogue),
         ordersRepositoryProvider.overrideWithValue(orders),
         accountRepositoryProvider.overrideWithValue(account),
+        parcelRepositoryProvider.overrideWithValue(parcels),
+        bookingRepositoryProvider.overrideWithValue(bookings),
         photoPickerProvider.overrideWithValue(({bool camera = false}) async {
           return pickedPhotos.isEmpty ? null : pickedPhotos.removeAt(0);
         }),
@@ -203,6 +218,8 @@ class Harness {
   final FakeCheckoutRepository checkout;
   final FakeOrdersRepository orders;
   final FakeAccountRepository account;
+  final FakeParcelRepository parcels;
+  final FakeBookingRepository bookings;
   final List<PickedPhoto> pickedPhotos = [];
   final List<String> uploaded = [];
   final List<String> shared = [];

@@ -139,6 +139,38 @@ class FakeOrdersRepository implements OrdersRepository {
     return CustomerOrder.fromJson(json);
   }
 
+  final confirmed = <String>[];
+  final disputes = <({String code, String reason})>[];
+
+  Map<String, Object?> _booking(String code, Map<String, Object?> changes) {
+    final last = orders[code]!.last;
+    return {
+      ...last,
+      ...changes,
+      'booking': {
+        ...Map<String, Object?>.from(last['booking']! as Map),
+        'can_confirm': false,
+        'can_report_problem': false,
+      },
+    };
+  }
+
+  @override
+  Future<CustomerOrder> confirmCompletion(String code) async {
+    confirmed.add(code);
+    final json = _booking(code, {'status': 'completed'});
+    orders[code]!.add(json);
+    return CustomerOrder.fromJson(json);
+  }
+
+  @override
+  Future<CustomerOrder> disputeBooking(String code, String reason) async {
+    disputes.add((code: code, reason: reason));
+    final json = _booking(code, {'status': 'disputed'});
+    orders[code]!.add(json);
+    return CustomerOrder.fromJson(json);
+  }
+
   @override
   Future<CustomerOrder> cancel(String code, {String? reason}) async {
     if (cancelError != null) throw cancelError!;

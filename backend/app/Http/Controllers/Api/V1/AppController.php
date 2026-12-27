@@ -31,8 +31,8 @@ class AppController extends Controller
 
         return response()->json(['data' => [
             'app' => [
-                'min_version' => $w['app']['versions'][$app]['min'],
-                'latest_version' => $w['app']['versions'][$app]['latest'],
+                'min_version' => $w['app']['versions'][$app]['min'] ?: '0.0.0',
+                'latest_version' => $w['app']['versions'][$app]['latest'] ?: '0.0.0',
                 'store_urls' => $w['app']['store_urls'],
             ],
             'features' => [
@@ -56,6 +56,11 @@ class AppController extends Controller
                 'max_tip' => Money::of((int) $w['pricing']['max_tip_kobo']),
                 'parcel_max_stops' => (int) $w['parcels']['max_stops'],
                 'ticket_photos' => (int) $w['app']['max_ticket_photos'],
+            ],
+            // Shown before a booking is paid for (spec 09 §9.9 "cancellation policy").
+            'booking_cancellation' => [
+                'free_until_hours' => (int) $w['bookings']['free_cancel_hours'],
+                'late_fee_percent' => round((int) $w['bookings']['late_cancel_fee_bp'] / 100, 2),
             ],
             'support' => $w['app']['support'],
             'support_categories' => $w['app']['support_categories'],

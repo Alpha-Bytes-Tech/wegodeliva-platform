@@ -105,11 +105,13 @@ class FakeCatalogue implements CatalogueRepository {
   final searches = <String>[];
   bool failVendors = false;
 
-  @override
-  Future<List<VendorType>> vendorTypes() async => const [
+  List<VendorType> types = const [
     VendorType(slug: 'food', name: 'Food'),
     VendorType(slug: 'pharmacy', name: 'Pharmacy'),
   ];
+
+  @override
+  Future<List<VendorType>> vendorTypes() async => types;
 
   @override
   Future<List<Category>> categories(String vendorType) async =>

@@ -94,10 +94,11 @@ return [
             'phone' => env('SUPPORT_PHONE'),
         ],
         // Versions below the minimum must update; below the latest are invited to.
+        // Unset means no prompt: set these when a release must replace older builds.
         'versions' => [
-            'customer' => ['min' => env('MIN_VERSION_CUSTOMER', '1.0.0'), 'latest' => env('LATEST_VERSION_CUSTOMER', '1.0.0')],
-            'vendor' => ['min' => env('MIN_VERSION_VENDOR', '1.0.0'), 'latest' => env('LATEST_VERSION_VENDOR', '1.0.0')],
-            'rider' => ['min' => env('MIN_VERSION_RIDER', '1.0.0'), 'latest' => env('LATEST_VERSION_RIDER', '1.0.0')],
+            'customer' => ['min' => env('MIN_VERSION_CUSTOMER', '0.0.0'), 'latest' => env('LATEST_VERSION_CUSTOMER', '0.0.0')],
+            'vendor' => ['min' => env('MIN_VERSION_VENDOR', '0.0.0'), 'latest' => env('LATEST_VERSION_VENDOR', '0.0.0')],
+            'rider' => ['min' => env('MIN_VERSION_RIDER', '0.0.0'), 'latest' => env('LATEST_VERSION_RIDER', '0.0.0')],
         ],
         'store_urls' => [
             'android' => env('PLAY_STORE_URL'),

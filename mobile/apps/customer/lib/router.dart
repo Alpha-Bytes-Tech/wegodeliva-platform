@@ -8,6 +8,7 @@ import 'account/profile_screens.dart';
 import 'account/referrals_screen.dart';
 import 'account/support_screens.dart';
 import 'addresses/address_form_screen.dart';
+import 'bookings/book_service_screen.dart';
 import 'addresses/addresses_screen.dart';
 import 'cart/cart_screen.dart';
 import 'checkout/checkout_screen.dart';
@@ -24,6 +25,7 @@ import 'discover/vendor_type_screen.dart';
 import 'home/home_screen.dart';
 import 'profile/page_screen.dart';
 import 'profile/profile_screen.dart';
+import 'parcels/new_parcel_screen.dart';
 import 'shell/app_shell.dart';
 import 'wallet/topup_screen.dart';
 import 'wallet/wallet_screen.dart';
@@ -164,6 +166,19 @@ final routerProvider = Provider<GoRouter>(
         path: AddressRoutes.edit,
         builder: (_, state) =>
             AddressFormScreen(existing: state.extra as SavedAddress?),
+      ),
+      GoRoute(
+        path: ParcelRoutes.create,
+        builder: (_, _) => const NewParcelScreen(),
+      ),
+      GoRoute(
+        path: '/book/:id',
+        builder: (_, state) => BookServiceScreen(
+          serviceId: state.pathParameters['id']!,
+          optionIds: state.extra is List<String>
+              ? state.extra! as List<String>
+              : const [],
+        ),
       ),
       GoRoute(path: WalletRoutes.topUp, builder: (_, _) => const TopUpScreen()),
       GoRoute(

@@ -12,6 +12,7 @@ import '../l10n/generated/app_localizations.dart';
 import '../location/address_chip.dart';
 import '../location/delivery_location.dart';
 import '../orders/order_again_strip.dart';
+import '../parcels/new_parcel_screen.dart';
 
 /// Home (spec 09 §9.2): address chip, search, banners, store types, order again, open near
 /// you, featured.
@@ -110,8 +111,10 @@ class HomeScreen extends ConsumerWidget {
                         _TypeTile(
                           label: t.name,
                           icon: _icons[t.slug] ?? Icons.storefront_outlined,
-                          onTap: () =>
-                              context.push('/type/${t.slug}', extra: t.name),
+                          // Parcels are sent, not browsed: the tile starts a new parcel.
+                          onTap: () => t.slug == 'parcels'
+                              ? context.push(ParcelRoutes.create)
+                              : context.push('/type/${t.slug}', extra: t.name),
                         ),
                     ],
                   ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wegodeliva_ui/wegodeliva_ui.dart';
 
+import '../bookings/book_service_screen.dart';
 import '../cart/cart_screen.dart';
 import '../catalogue/catalogue_providers.dart';
 import '../catalogue/models.dart';
@@ -119,64 +120,80 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
           bottomNavigationBar: SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(WgdSpacing.md),
-              child: Row(
-                children: [
-                  IconButton.outlined(
-                    tooltip: l10n.decreaseQuantity,
-                    onPressed: selection.quantity > 1
-                        ? () => setState(
-                            () => _selection = selection.withQuantity(
-                              selection.quantity - 1,
-                            ),
-                          )
-                        : null,
-                    icon: const Icon(Icons.remove),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: WgdSpacing.md,
-                    ),
-                    child: Semantics(
-                      label: l10n.quantityLabel(selection.quantity),
-                      excludeSemantics: true,
-                      child: Text(
-                        '${selection.quantity}',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                  ),
-                  IconButton.outlined(
-                    tooltip: l10n.increaseQuantity,
-                    onPressed: () => setState(
-                      () => _selection = selection.withQuantity(
-                        selection.quantity + 1,
-                      ),
-                    ),
-                    icon: const Icon(Icons.add),
-                  ),
-                  const SizedBox(width: WgdSpacing.md),
-                  Expanded(
-                    child: WgdPrimaryButton(
-                      label: l10n.addToCart(
-                        Money.ofKobo(selection.totalKobo).formatted,
-                      ),
-                      onPressed: !p.inStock || p.requiresPrescription
+              child: p.isService
+                  ? WgdPrimaryButton(
+                      label: l10n.bookNow,
+                      onPressed: !p.inStock
                           ? null
                           : () {
                               if (!selection.isValid) {
                                 setState(() => _showMissing = true);
                                 return;
                               }
-                              ref.read(addToCartProvider)(
-                                context,
-                                ref,
-                                selection,
+                              context.push(
+                                BookingRoutes.book(p.id),
+                                extra: selection.optionIds,
                               );
                             },
+                    )
+                  : Row(
+                      children: [
+                        IconButton.outlined(
+                          tooltip: l10n.decreaseQuantity,
+                          onPressed: selection.quantity > 1
+                              ? () => setState(
+                                  () => _selection = selection.withQuantity(
+                                    selection.quantity - 1,
+                                  ),
+                                )
+                              : null,
+                          icon: const Icon(Icons.remove),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: WgdSpacing.md,
+                          ),
+                          child: Semantics(
+                            label: l10n.quantityLabel(selection.quantity),
+                            excludeSemantics: true,
+                            child: Text(
+                              '${selection.quantity}',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                        ),
+                        IconButton.outlined(
+                          tooltip: l10n.increaseQuantity,
+                          onPressed: () => setState(
+                            () => _selection = selection.withQuantity(
+                              selection.quantity + 1,
+                            ),
+                          ),
+                          icon: const Icon(Icons.add),
+                        ),
+                        const SizedBox(width: WgdSpacing.md),
+                        Expanded(
+                          child: WgdPrimaryButton(
+                            label: l10n.addToCart(
+                              Money.ofKobo(selection.totalKobo).formatted,
+                            ),
+                            onPressed: !p.inStock || p.requiresPrescription
+                                ? null
+                                : () {
+                                    if (!selection.isValid) {
+                                      setState(() => _showMissing = true);
+                                      return;
+                                    }
+                                    ref.read(addToCartProvider)(
+                                      context,
+                                      ref,
+                                      selection,
+                                    );
+                                  },
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
             ),
           ),
         );

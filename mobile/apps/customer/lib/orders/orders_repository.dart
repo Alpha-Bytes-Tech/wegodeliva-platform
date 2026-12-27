@@ -128,6 +128,8 @@ class CustomerOrder {
     this.deliveredAt,
     this.timeline = const [],
     this.review = const ReviewState(),
+    this.parcel,
+    this.booking,
   });
 
   factory CustomerOrder.fromJson(Map<String, Object?> j) {
@@ -190,6 +192,12 @@ class CustomerOrder {
             (status: t['status']! as String, at: at),
       ],
       review: ReviewState.fromJson(_map(j['review'])),
+      parcel: j['parcel'] is Map
+          ? ParcelInfo.fromJson(_map(j['parcel']))
+          : null,
+      booking: j['booking'] is Map
+          ? BookingInfo.fromJson(_map(j['booking']))
+          : null,
     );
   }
 
@@ -228,6 +236,8 @@ class CustomerOrder {
   final DateTime createdAt;
   final List<({String status, DateTime at})> timeline;
   final ReviewState review;
+  final ParcelInfo? parcel;
+  final BookingInfo? booking;
 
   bool get isFinished => finalStatuses.contains(status);
   bool get isDelivery => fulfilment == 'delivery';
@@ -242,6 +252,123 @@ class CustomerOrder {
 
   /// Food and shop orders can be ordered again; parcels and bookings cannot.
   bool get canReorder => !isParcel && !isBooking && vendorSlug != null;
+}
+
+/// A parcel's package and stops (spec 09 §9.6 "Parcel order details").
+class ParcelInfo {
+  const ParcelInfo({
+    this.packageName,
+    this.payer = 'sender',
+    this.weightG,
+    this.stops = const [],
+  });
+
+  factory ParcelInfo.fromJson(Map<String, Object?> j) => ParcelInfo(
+    packageName: _map(j['package_type'])['name'] as String?,
+    payer: j['payer']?.toString() ?? 'sender',
+    weightG: (j['weight_g'] as num?)?.toInt(),
+    stops: [for (final s in _list(j['stops'])) ParcelStop.fromJson(_map(s))],
+  );
+
+  final String? packageName;
+
+  /// sender or recipient.
+  final String payer;
+  final int? weightG;
+  final List<ParcelStop> stops;
+}
+
+class ParcelStop {
+  const ParcelStop({
+    required this.sequence,
+    required this.kind,
+    this.address,
+    this.contactName,
+    this.contactPhone,
+    this.note,
+    this.needsCode = false,
+    this.code,
+    this.doneAt,
+  });
+
+  factory ParcelStop.fromJson(Map<String, Object?> j) {
+    final address = _map(j['address']);
+    return ParcelStop(
+      sequence: (j['sequence'] as num?)?.toInt() ?? 0,
+      kind: j['kind']?.toString() ?? 'dropoff',
+      address: [
+        address['line1'],
+        address['landmark'],
+      ].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
+      contactName: j['contact_name'] as String?,
+      contactPhone: j['contact_phone'] as String?,
+      note: j['note'] as String?,
+      needsCode: j['needs_code'] == true,
+      code: j['code'] as String?,
+      doneAt: _date(j['done_at']),
+    );
+  }
+
+  final int sequence;
+
+  /// pickup or dropoff.
+  final String kind;
+  final String? address;
+  final String? contactName;
+  final String? contactPhone;
+  final String? note;
+
+  /// The rider asks the recipient for this stop's code.
+  final bool needsCode;
+
+  /// Shown only while the parcel is on its way.
+  final String? code;
+  final DateTime? doneAt;
+
+  bool get isPickup => kind == 'pickup';
+}
+
+/// A booking's time, place and what the customer can do now (spec 09 §9.9).
+class BookingInfo {
+  const BookingInfo({
+    this.units,
+    this.startsAt,
+    this.endsAt,
+    this.location,
+    this.canConfirm = false,
+    this.canReportProblem = false,
+    this.cancellationFee = const Money(0, ''),
+    this.autoConfirmsAt,
+    this.disputeReason,
+  });
+
+  factory BookingInfo.fromJson(Map<String, Object?> j) => BookingInfo(
+    units: (j['units'] as num?)?.toInt(),
+    startsAt: _date(j['starts_at']),
+    endsAt: _date(j['ends_at']),
+    location: j['location'] as String?,
+    canConfirm: j['can_confirm'] == true,
+    canReportProblem: j['can_report_problem'] == true,
+    cancellationFee: j['cancellation_fee'] == null
+        ? const Money(0, '')
+        : Money.fromJson(j['cancellation_fee']),
+    autoConfirmsAt: _date(j['auto_confirms_at']),
+    disputeReason: j['dispute_reason'] as String?,
+  );
+
+  final int? units;
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+
+  /// at_customer or at_provider.
+  final String? location;
+  final bool canConfirm;
+  final bool canReportProblem;
+
+  /// What cancelling now would cost (zero while cancelling is free).
+  final Money cancellationFee;
+  final DateTime? autoConfirmsAt;
+  final String? disputeReason;
 }
 
 /// How to listen for one order's live updates (ADR 0004).
@@ -339,6 +466,20 @@ class OrdersRepository {
   Future<CustomerOrder> cancel(String code, {String? reason}) async =>
       CustomerOrder.fromJson(
         await _client.postJson('/me/orders/$code/cancel', {'reason': ?reason}),
+      );
+
+  /// The customer says the booked job was done well.
+  Future<CustomerOrder> confirmCompletion(String code) async =>
+      CustomerOrder.fromJson(
+        await _client.postJson('/me/orders/$code/confirm-completion', const {}),
+      );
+
+  /// The customer says the booked job was not done right; support looks at it.
+  Future<CustomerOrder> disputeBooking(String code, String reason) async =>
+      CustomerOrder.fromJson(
+        await _client.postJson('/me/orders/$code/report-problem', {
+          'reason': reason,
+        }),
       );
 
   Future<ReorderCart> reorder(String code) async => ReorderCart.fromJson(

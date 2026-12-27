@@ -21,8 +21,19 @@ beforeEach(function () {
     $this->admin = makeUser(RoleName::Admin);
 });
 
+it('asks no app to update unless a version is set', function () {
+    config(['wegodeliva.app.versions.customer' => ['min' => '', 'latest' => null]]);
+
+    $this->getJson('/api/v1/app/settings?app=customer')->assertOk()
+        ->assertJsonPath('data.app.min_version', '0.0.0')
+        ->assertJsonPath('data.app.latest_version', '0.0.0');
+
+    $this->getJson('/api/v1/app/settings?app=rider')->assertOk()
+        ->assertJsonPath('data.app.min_version', '0.0.0');
+});
+
 it('tells each app its versions, features, limits, support contacts and pages', function () {
-    config(['wegodeliva.app.versions.customer.min' => '1.2.0', 'wegodeliva.app.support.whatsapp' => '+2348012345678', 'wegodeliva.payments.paystack' => true, 'wegodeliva.social.google_client_ids' => ['g']]);
+    config(['wegodeliva.app.versions.customer.min' => '1.2.0', 'wegodeliva.app.support.whatsapp' => '+2348012345678', 'wegodeliva.payments.paystack' => true, 'wegodeliva.social.google_client_ids' => ['g'], 'wegodeliva.bookings.free_cancel_hours' => 6, 'wegodeliva.bookings.late_cancel_fee_bp' => 2500]);
     ContentPage::query()->forceCreate(['slug' => 'terms', 'title' => 'Terms', 'body' => '# Terms', 'is_published' => true]);
     ContentPage::query()->forceCreate(['slug' => 'draft', 'title' => 'Draft', 'body' => 'x', 'is_published' => false]);
     banner(['placement' => 'onboarding', 'title' => 'Order anything']);
@@ -34,6 +45,8 @@ it('tells each app its versions, features, limits, support contacts and pages', 
         ->assertJsonPath('data.features.apple_sign_in', false)
         ->assertJsonPath('data.payment_methods.paystack', true)
         ->assertJsonPath('data.limits.pay_on_delivery_max.amount_kobo', 2000000)
+        ->assertJsonPath('data.booking_cancellation.free_until_hours', 6)
+        ->assertJsonPath('data.booking_cancellation.late_fee_percent', 25)
         ->assertJsonPath('data.support.whatsapp', '+2348012345678')
         ->assertJsonPath('data.pages', [['slug' => 'terms', 'title' => 'Terms']])
         ->assertJsonPath('data.onboarding.0.title', 'Order anything')

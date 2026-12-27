@@ -107,7 +107,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           title: Text(l10n.checkoutTitle),
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(40),
-            child: _StepHeader(steps: steps, current: _step),
+            child: StepHeader(steps: steps, current: _step),
           ),
         ),
         body: Column(
@@ -144,8 +144,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 }
 
-class _StepHeader extends StatelessWidget {
-  const _StepHeader({required this.steps, required this.current});
+/// A thin progress bar with the name of each step; also used by parcels and bookings.
+class StepHeader extends StatelessWidget {
+  const StepHeader({super.key, required this.steps, required this.current});
 
   final List<String> steps;
   final int current;
