@@ -107,6 +107,18 @@ return [
         'max_ticket_photos' => 5,
     ],
 
+    // Supabase Realtime (ADR 0004): the apps subscribe to private broadcast channels with a
+    // short-lived token Laravel signs with the project's JWT secret; only Laravel broadcasts.
+    // Without the secret, live updates are off and the apps refresh on their own.
+    'realtime' => [
+        'url' => env('SUPABASE_URL'),
+        'anon_key' => env('SUPABASE_ANON_KEY'),
+        'jwt_secret' => env('SUPABASE_JWT_SECRET'),
+        'service_key' => env('SUPABASE_SERVICE_ROLE_KEY'),
+        'token_ttl_minutes' => (int) env('REALTIME_TOKEN_TTL_MINUTES', 30),
+        'timeout_seconds' => 5,
+    ],
+
     // Private Supabase Storage (CLAUDE.md §2): apps upload to signed URLs; files are read through
     // short-lived signed URLs. The service-role key lives only on the server.
     'storage' => [

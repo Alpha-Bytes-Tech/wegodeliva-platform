@@ -62,7 +62,7 @@ and unit and widget tests for cart, checkout and tracking.
 
 ## Notes from 3.2 (app foundations)
 
-- **Navigation:** Home, Search, Orders, Wallet and Profile tabs (go_router `StatefulShellRoute`, one stack per tab; tapping the current tab returns to its first screen). Search, Orders and Wallet show "coming soon" until 3.3, 3.5 and 3.6.
+- **Navigation:** Home, Search, Orders, Wallet and Profile tabs (go_router `StatefulShellRoute`, one stack per tab; tapping the current tab returns to its first screen). Search, Orders and Wallet show "coming soon" until 3.3, 3.5 and 3.6 (Search and Orders now built).
 - **Sign-up added:** the app had sign-in only, so new customers could not create an account. The customer app now has "Create an account": name, email, Nigerian mobile number, optional referral code and the terms (readable while signed out). The server's code arrives by email and the user goes straight to the code screen. The vendor and rider apps keep sign-in only.
 - **Deep links:**
   - `/r/{code}` keeps the referral code for sign-up.
@@ -95,7 +95,7 @@ and unit and widget tests for cart, checkout and tracking.
   - Address chip, search entry, banner carousel (`GET /app/banners`), store-type tiles, "Featured" and "Open near you", and pull to refresh.
   - The store types and the first page of nearby stores are cached on the device for offline opening.
   - Without a chosen location, Home asks for one.
-  - The reorder strip waits for the orders list (3.5).
+  - The reorder strip waits for a recent-orders endpoint (3.6).
 - **Store-type page:** "Open now", "Top rated" and category filters.
 - **Search:** one query across stores and products near the chosen location, with Stores and Products tabs. The last 8 searches are kept on the device.
 - **Store page:**
@@ -131,3 +131,21 @@ and unit and widget tests for cart, checkout and tracking.
   - If the price changed (`quote_changed`), the app shows old and new totals and needs a new go-ahead. An expired quote is priced again: same total → placed at once; different total → shown first.
 - **Card, transfer and USSD payment:** the app opens the gateway's page in an in-app browser (Custom Tabs / Safari view), then checks with the server when the customer comes back, or when they tap "I've paid — check now". A failed payment can be tried again. `wegodeliva.com/payment/return` reopens the app on that order once App Links are published.
 - **Maps keys:** Android reads `GOOGLE_MAPS_ANDROID_KEY` at build time, iOS reads `GOOGLE_MAPS_IOS_KEY` from `ios/Flutter/Secrets.xcconfig` (ignored by git). CI fails if either secret is missing, without printing it. Test APKs are signed with a fixed staging key when `STAGING_KEYSTORE_BASE64` is set; the CI log prints its SHA-1 for the Android key's restrictions.
+
+## 3.5 notes (as built)
+
+- **Orders tab:** Active, Past and Bookings lists (`GET /me/orders?kind=orders|bookings&state=active|past`), a page at a time with "Show more", pull to refresh. Each row shows the store, code, item count, date, total and status.
+- **Order details** (`/o/{code}`, also the deep link):
+  - Status in plain words (pickup orders say "Ready for pickup" and "Collected"), the estimated time, and a progress bar for food and shop orders.
+  - Handover code card (read digit by digit by screen readers).
+  - Map with the store and the drop-off while the order is open. The rider's marker comes with rider locations in Phase 5.
+  - Rider name and call button once assigned (hidden after the order ends), call the store, the address and note, items with options, the full price breakdown and the status history.
+  - Actions: **Pay now** for a card/transfer/USSD order still waiting for payment; **Cancel** with an optional reason while the server allows it (a refusal shows the server's reason and the latest state); **Order again** puts the items still on sale back in the cart at today's prices, asks before replacing another store's cart, and says what was left out; **Report a problem** opens a support ticket about the order; **Rate your order**.
+- **Live updates (ADR 0004):**
+  - `POST /me/orders/{code}/live` gives the app a 30-minute Supabase Realtime token for that order's private channel `order:{uuid}` only. Finished orders get `409 order_finished`; with Realtime not configured, `503 realtime_unavailable`.
+  - Laravel broadcasts `order_updated` (code, status and what changed) from a queued job after the database commit, on every status change and rider assignment. A failed broadcast is logged and never blocks the order.
+  - The app reads the order again on each message, renews the token before it runs out, and stops listening when the order ends or the screen closes.
+  - **Fallback:** if live updates are off or the channel drops, the app reads the order every 30 seconds while the screen is open, and again whenever the app comes back to the foreground. Push notifications (Phase 2) still arrive; tapping them in the app waits for FCM wiring.
+  - The policy that lets a token read only its listed channels is `supabase/migrations/20261227090000_realtime_private_channels.sql`. **Not yet applied to staging** (needs the owner's go-ahead).
+- **Rating:** store (with a comment), rider (if there was one) and each item, each once, within the review window. Stars left at zero are not sent.
+- **Not in 3.5:** the "order again" strip on Home (needs a small "recent orders" endpoint; planned with 3.6).

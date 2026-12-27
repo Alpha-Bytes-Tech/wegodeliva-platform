@@ -8,6 +8,9 @@ import 'package:customer_app/catalogue/catalogue_providers.dart';
 import 'package:customer_app/catalogue/catalogue_repository.dart';
 import 'package:customer_app/discover/product_screen.dart';
 import 'package:customer_app/location/delivery_location.dart';
+import 'package:customer_app/orders/order_controller.dart';
+import 'package:customer_app/orders/orders_repository.dart';
+import 'package:customer_app/orders/tracking_map.dart';
 import 'package:customer_app/update/update_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +18,7 @@ import 'package:wegodeliva_core/wegodeliva_core.dart';
 
 import 'fake_catalogue.dart';
 import 'fake_checkout.dart';
+import 'fake_orders.dart';
 
 class FakeAuthRepository implements AuthRepository {
   int logouts = 0;
@@ -108,6 +112,8 @@ class Harness {
   }) : catalogue = catalogue ?? FakeCatalogue(),
        addresses = FakeAddressRepository(addresses),
        checkout = FakeCheckoutRepository(),
+       orders = FakeOrdersRepository(),
+       live = FakeLiveSource(),
        storage = InMemoryTokenStorage(token),
        store = InMemoryKeyValueStore(),
        repository = FakeAuthRepository(),
@@ -140,6 +146,12 @@ class Harness {
           location ?? FakeLocationService((lat: 6.6, lng: 3.35)),
         ),
         catalogueRepositoryProvider.overrideWithValue(this.catalogue),
+        ordersRepositoryProvider.overrideWithValue(orders),
+        orderLiveSourceProvider.overrideWithValue(live),
+        orderPollIntervalProvider.overrideWithValue(
+          const Duration(seconds: 30),
+        ),
+        trackingMapBuilderProvider.overrideWithValue(fakeTrackingMap),
         bannersProvider.overrideWith((ref, type) async => const []),
         addToCartProvider.overrideWithValue((context, ref, selection) {
           addedToCart.add(selection.totalKobo);
@@ -156,6 +168,8 @@ class Harness {
   final FakeCatalogue catalogue;
   final FakeAddressRepository addresses;
   final FakeCheckoutRepository checkout;
+  final FakeOrdersRepository orders;
+  final FakeLiveSource live;
   final List<Uri> browsed = [];
   final List<int> addedToCart = [];
   final InMemoryTokenStorage storage;

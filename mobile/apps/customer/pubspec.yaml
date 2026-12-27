@@ -20,6 +20,7 @@ dependencies:
   go_router: ^18.1.2
   google_maps_flutter: ^2.20.1
   intl: ^0.20.3
+  realtime_client: ^2.13.2
   url_launcher: ^6.3.3
   wegodeliva_auth:
     path: ../../packages/auth

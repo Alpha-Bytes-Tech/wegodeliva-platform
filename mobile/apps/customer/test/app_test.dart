@@ -62,7 +62,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Find food, groceries and more'), findsOneWidget);
 
-      for (final tab in ['Orders', 'Wallet']) {
+      Future<void> openTab(String tab) async {
         await tester.tap(
           find.descendant(
             of: find.byType(NavigationBar),
@@ -70,8 +70,12 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Coming soon'), findsOneWidget, reason: tab);
       }
+
+      await openTab('Orders');
+      expect(find.text('No orders on the way'), findsOneWidget);
+      await openTab('Wallet');
+      expect(find.text('Coming soon'), findsOneWidget);
     },
   );
 

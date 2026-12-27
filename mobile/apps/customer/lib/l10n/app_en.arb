@@ -16,7 +16,6 @@
   "tabWallet": "Wallet",
   "tabProfile": "Profile",
   "comingSoon": "Coming soon",
-  "ordersComingMessage": "Your orders, bookings and parcels will show here.",
   "walletComingMessage": "Your wallet balance and top-ups will show here.",
   "linkComingMessage": "This link opens in an upcoming version of the app.",
   "chooseLocation": "Choose your location",
@@ -431,5 +430,148 @@
   "paymentError": "We couldn't open the payment page",
   "paymentCheck": "I've paid — check now",
   "paymentReopen": "Reopen payment page",
-  "paymentTryAgain": "Try again"
+  "paymentTryAgain": "Try again",
+  "ordersActive": "Active",
+  "ordersPast": "Past",
+  "ordersBookings": "Bookings",
+  "ordersFailed": "Couldn't load your orders.",
+  "noActiveOrders": "No orders on the way",
+  "noPastOrders": "No past orders yet",
+  "noBookings": "No bookings yet",
+  "itemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderTitle": "Order {code}",
+  "@orderTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "orderFailed": "Couldn't load this order.",
+  "orderNotFound": "We couldn't find this order.",
+  "statusAwaitingPayment": "Waiting for payment",
+  "statusAwaitingReview": "Waiting for the pharmacy",
+  "statusScheduled": "Scheduled",
+  "statusPlaced": "Sent to the store",
+  "statusAccepted": "Being prepared",
+  "statusReady": "Ready, waiting for a rider",
+  "statusReadyForPickup": "Ready for pickup",
+  "statusOnTheWay": "On the way",
+  "statusDelivered": "Delivered",
+  "statusCollected": "Collected",
+  "statusCancelled": "Cancelled",
+  "statusFailed": "Not delivered",
+  "statusRequested": "Waiting for the provider",
+  "statusConfirmed": "Confirmed",
+  "statusInProgress": "In progress",
+  "statusCompleted": "Completed",
+  "statusDisputed": "Problem reported",
+  "scheduledFor": "For {time}",
+  "@scheduledFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedAt": "At {time}",
+  "@finishedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "arrivesAround": "Arrives around {time}",
+  "@arrivesAround": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "readyAround": "Ready around {time}",
+  "@readyAround": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "payNow": "Pay now · {total}",
+  "@payNow": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverHelpDelivery": "Give this code to the rider when your order arrives.",
+  "handoverHelpPickup": "Show this code at the counter when you collect.",
+  "handoverCodeLabel": "Handover code {digits}",
+  "@handoverCodeLabel": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingMapLabel": "Map with the store and your delivery address",
+  "yourRider": "Your rider",
+  "callName": "Call {name}",
+  "@callName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderHistory": "Order history",
+  "rateOrder": "Rate your order",
+  "orderAgain": "Order again",
+  "cancelOrder": "Cancel order",
+  "cancelOrderTitle": "Cancel this order?",
+  "cancelOrderMessage": "You can cancel until the store accepts it. Anything you paid goes back to your wallet.",
+  "cancelReasonLabel": "Reason (optional)",
+  "keepOrder": "Keep order",
+  "orderCancelled": "Order cancelled",
+  "reportProblem": "Report a problem",
+  "problemLabel": "What went wrong?",
+  "problemTooShort": "Tell us a little more (at least 10 characters).",
+  "problemReported": "Thanks. Support will get back to you.",
+  "send": "Send",
+  "sending": "Sending…",
+  "nothingToReorder": "None of these items are on sale right now.",
+  "someItemsUnavailable": "Not added, no longer available: {names}",
+  "@someItemsUnavailable": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "rateStore": "How was the store?",
+  "rateRider": "How was the delivery?",
+  "rateComment": "Anything to add? (optional)",
+  "sendRating": "Send rating",
+  "thanksForRating": "Thanks for your rating!",
+  "starsFor": "{stars, plural, =1{1 star} other{{stars} stars}} for {name}",
+  "@starsFor": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "showMore": "Show more"
 }
