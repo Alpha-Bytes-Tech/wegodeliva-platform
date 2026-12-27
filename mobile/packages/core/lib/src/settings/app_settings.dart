@@ -13,6 +13,9 @@ class AppSettings {
     this.supportCategories = const [],
     this.pages = const [],
     this.onboarding = const [],
+    this.parcelMaxStops = 2,
+    this.freeCancelHours,
+    this.lateCancelFeePercent,
   });
 
   factory AppSettings.fromJson(Map<String, Object?> json) {
@@ -37,6 +40,14 @@ class AppSettings {
       onboarding: _list(
         json['onboarding'],
       ).map((s) => Slide.fromJson(_map(s))).toList(),
+      parcelMaxStops:
+          (_map(json['limits'])['parcel_max_stops'] as num?)?.toInt() ?? 2,
+      freeCancelHours:
+          (_map(json['booking_cancellation'])['free_until_hours'] as num?)
+              ?.toInt(),
+      lateCancelFeePercent:
+          (_map(json['booking_cancellation'])['late_fee_percent'] as num?)
+              ?.toDouble(),
     );
   }
 
@@ -49,6 +60,13 @@ class AppSettings {
   final List<String> supportCategories;
   final List<PageLink> pages;
   final List<Slide> onboarding;
+
+  /// Pickup plus drop-offs a parcel may have (at least 2).
+  final int parcelMaxStops;
+
+  /// Bookings cancel free until this many hours before the start; later, the fee applies.
+  final int? freeCancelHours;
+  final double? lateCancelFeePercent;
 
   /// The installed version is below the minimum: the app must be updated before use.
   bool mustUpdate(String installed) =>

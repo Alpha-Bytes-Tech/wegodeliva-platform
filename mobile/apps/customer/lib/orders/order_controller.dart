@@ -108,6 +108,18 @@ class OrderController extends AsyncNotifier<CustomerOrder> {
   }
 
   /// Cancels the order (only offered while the server says it can be).
+  Future<void> confirmCompletion() => _apply(_repo.confirmCompletion(code));
+
+  Future<void> disputeBooking(String reason) =>
+      _apply(_repo.disputeBooking(code, reason));
+
+  Future<void> _apply(Future<CustomerOrder> change) async {
+    final order = await change;
+    if (_disposed) return;
+    state = AsyncData(order);
+    if (order.isFinished) _stopAll();
+  }
+
   Future<void> cancel({String? reason}) async {
     final order = await _repo.cancel(code, reason: reason);
     if (_disposed) return;

@@ -15,6 +15,7 @@ import '../checkout/payment_screen.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../update/update_gate.dart';
 import 'order_controller.dart';
+import '../shell/format.dart';
 import 'order_status.dart';
 import 'orders_repository.dart';
 import 'tracking_map.dart';
@@ -108,7 +109,10 @@ class _OrderDetails extends ConsumerWidget {
               onPressed: () => context.push(CheckoutRoutes.pay(order.code)),
             ),
           ),
-        if (order.handoverCode != null) _HandoverCode(order: order),
+        if (order.booking != null) _BookingCard(order: order),
+        // A parcel shows each stop's code with the stop instead.
+        if (order.handoverCode != null && !order.isParcel)
+          _HandoverCode(order: order),
         if (showMap)
           Padding(
             padding: const EdgeInsets.all(WgdSpacing.md),
@@ -124,6 +128,7 @@ class _OrderDetails extends ConsumerWidget {
               ),
             ),
           ),
+        if (order.parcel != null) _ParcelStops(parcel: order.parcel!),
         if (order.riderName != null)
           _Contact(
             icon: Icons.delivery_dining_outlined,
@@ -134,10 +139,14 @@ class _OrderDetails extends ConsumerWidget {
         _Contact(
           icon: Icons.storefront_outlined,
           title: order.vendorName,
-          subtitle: order.isDelivery ? null : order.store.subtitle,
+          subtitle: order.isBooking
+              ? l10n.yourProvider
+              : order.isDelivery
+              ? null
+              : order.store.subtitle,
           phone: order.isFinished ? null : order.vendorPhone,
         ),
-        if (order.isDelivery && order.dropOff.title != null)
+        if (order.isDelivery && !order.isParcel && order.dropOff.title != null)
           ListTile(
             leading: const Icon(Icons.place_outlined),
             title: Text(order.dropOff.title!),
@@ -162,6 +171,30 @@ class _OrderDetails extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (order.booking?.canConfirm ?? false) ...[
+                WgdPrimaryButton(
+                  label: l10n.confirmJobDone,
+                  onPressed: () => _confirmDone(context, ref),
+                ),
+                if (order.booking!.autoConfirmsAt != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: WgdSpacing.xs,
+                    ),
+                    child: Text(
+                      l10n.autoConfirmsAt(
+                        formatDateTime(context, order.booking!.autoConfirmsAt!),
+                      ),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+              ],
+              if (order.booking?.canReportProblem ?? false)
+                OutlinedButton(
+                  onPressed: () => _dispute(context, ref),
+                  child: Text(l10n.jobNotRight),
+                ),
               if (canRate)
                 WgdPrimaryButton(
                   label: l10n.rateOrder,
@@ -193,11 +226,43 @@ class _OrderDetails extends ConsumerWidget {
     );
   }
 
+  Future<void> _confirmDone(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(orderProvider(order.code).notifier).confirmCompletion();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.jobConfirmed)));
+    } on ApiException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.error.message)));
+      await ref.read(orderProvider(order.code).notifier).refresh();
+    }
+  }
+
+  Future<void> _dispute(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) => const _DisputeDialog(),
+    );
+    if (reason == null || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(orderProvider(order.code).notifier).disputeBooking(reason);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.problemReported)));
+    } on ApiException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.error.message)));
+      await ref.read(orderProvider(order.code).notifier).refresh();
+    }
+  }
+
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
+    final fee = order.booking?.cancellationFee;
     final answer = await showDialog<({String? reason})>(
       context: context,
-      builder: (context) => const _CancelDialog(),
+      builder: (context) => _CancelDialog(
+        fee: fee != null && fee.kobo > 0 ? fee.formatted : null,
+      ),
     );
     if (answer == null || !context.mounted) return;
     final text = answer.reason;
@@ -214,7 +279,10 @@ class _OrderDetails extends ConsumerWidget {
 }
 
 class _CancelDialog extends StatefulWidget {
-  const _CancelDialog();
+  const _CancelDialog({this.fee});
+
+  /// What cancelling a booking now costs, when it is no longer free.
+  final String? fee;
 
   @override
   State<_CancelDialog> createState() => _CancelDialogState();
@@ -239,6 +307,10 @@ class _CancelDialogState extends State<_CancelDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.cancelOrderMessage),
+          if (widget.fee != null) ...[
+            const SizedBox(height: WgdSpacing.sm),
+            WgdStatusMessage.error(l10n.cancelFeeWarning(widget.fee!)),
+          ],
           TextField(
             controller: _reason,
             maxLength: 255,
@@ -344,6 +416,203 @@ class _StatusHeader extends StatelessWidget {
   }
 }
 
+/// Why a booked job was not done right (sent to support, at least 5 characters).
+class _DisputeDialog extends StatefulWidget {
+  const _DisputeDialog();
+
+  @override
+  State<_DisputeDialog> createState() => _DisputeDialogState();
+}
+
+class _DisputeDialogState extends State<_DisputeDialog> {
+  final _reason = TextEditingController();
+  bool _tooShort = false;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.jobNotRight),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.disputeMessage),
+          TextField(
+            controller: _reason,
+            maxLength: 500,
+            maxLines: 3,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: l10n.whatWentWrong,
+              errorText: _tooShort ? l10n.disputeTooShort : null,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        TextButton(
+          onPressed: () {
+            final text = _reason.text.trim();
+            if (text.length < 5) {
+              setState(() => _tooShort = true);
+              return;
+            }
+            Navigator.of(context).pop(text);
+          },
+          child: Text(l10n.send),
+        ),
+      ],
+    );
+  }
+}
+
+/// When and where a booking happens.
+class _BookingCard extends StatelessWidget {
+  const _BookingCard({required this.order});
+
+  final CustomerOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final b = order.booking!;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(
+        WgdSpacing.md,
+        WgdSpacing.sm,
+        WgdSpacing.md,
+        0,
+      ),
+      child: Column(
+        children: [
+          if (b.startsAt != null)
+            ListTile(
+              leading: const Icon(Icons.event_outlined),
+              title: Text(formatDateTime(context, b.startsAt!)),
+              subtitle: b.endsAt == null
+                  ? null
+                  : Text(l10n.bookingUntil(formatDateTime(context, b.endsAt!))),
+            ),
+          ListTile(
+            leading: const Icon(Icons.place_outlined),
+            title: Text(
+              b.location == 'at_provider'
+                  ? l10n.atProviderPlace
+                  : l10n.atYourPlace,
+            ),
+            subtitle: b.location == 'at_provider'
+                ? (order.store.subtitle == null
+                      ? null
+                      : Text(order.store.subtitle!))
+                : (order.dropOff.title == null
+                      ? null
+                      : Text(order.dropOff.title!)),
+          ),
+          if (b.disputeReason != null)
+            ListTile(
+              leading: const Icon(Icons.report_outlined),
+              title: Text(l10n.youReported),
+              subtitle: Text(b.disputeReason!),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Each stop of a parcel: who and where, its code while on the way, and when it was done.
+class _ParcelStops extends StatelessWidget {
+  const _ParcelStops({required this.parcel});
+
+  final ParcelInfo parcel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            WgdSpacing.md,
+            WgdSpacing.md,
+            WgdSpacing.md,
+            0,
+          ),
+          child: Text(
+            [
+              if (parcel.packageName != null) parcel.packageName!,
+              parcel.payer == 'recipient'
+                  ? l10n.recipientPays
+                  : l10n.senderPays,
+            ].join(' · '),
+            style: theme.textTheme.titleSmall,
+          ),
+        ),
+        for (final s in parcel.stops)
+          ListTile(
+            leading: Icon(
+              s.doneAt != null
+                  ? Icons.check_circle
+                  : s.isPickup
+                  ? Icons.inventory_2_outlined
+                  : Icons.flag_outlined,
+              color: s.doneAt != null ? theme.colorScheme.primary : null,
+              semanticLabel: s.doneAt != null ? l10n.stopDone : null,
+            ),
+            title: Text(
+              s.isPickup ? l10n.pickupStop : l10n.dropOffStop(s.sequence - 1),
+            ),
+            subtitle: Text(
+              [
+                if (s.address != null && s.address!.isNotEmpty) s.address!,
+                [s.contactName, s.contactPhone].whereType<String>().join(', '),
+                if (s.note != null && s.note!.isNotEmpty) s.note!,
+              ].join('\n'),
+            ),
+            isThreeLine: true,
+            trailing: s.code == null
+                ? null
+                : Semantics(
+                    label: l10n.stopCodeLabel(s.code!.split('').join(' ')),
+                    excludeSemantics: true,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(l10n.codeLabel, style: theme.textTheme.labelSmall),
+                        Text(
+                          s.code!,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            letterSpacing: 2,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+        if (parcel.stops.any((s) => s.code != null))
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: WgdSpacing.md),
+            child: Text(l10n.shareStopCodes, style: theme.textTheme.bodySmall),
+          ),
+      ],
+    );
+  }
+}
+
 class _HandoverCode extends StatelessWidget {
   const _HandoverCode({required this.order});
 
@@ -361,7 +630,9 @@ class _HandoverCode extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                order.isDelivery
+                order.isBooking
+                    ? l10n.startCodeHelp
+                    : order.isDelivery
                     ? l10n.handoverHelpDelivery
                     : l10n.handoverHelpPickup,
               ),

@@ -165,3 +165,21 @@ and unit and widget tests for cart, checkout and tracking.
 - **Home "order again" strip:** up to five recent delivered orders, one per store, from `GET /me/orders?kind=orders&state=past`; tapping one uses the same "order again" as the order screen. Hidden when there are none.
 - **iOS:** photo library and camera usage descriptions added to `Info.plist`.
 
+### 3.7 notes (parcels and services)
+
+- **Send a parcel** (Home's Parcels tile opens it; `features.parcels`): five steps.
+  1. **What:** package type, and optional weight and size, which some operators need.
+  2. **Where:** pickup and drop-offs, each a saved address (or a new one) with a contact name, phone and an optional note for the rider. The pickup contact starts as the customer. With `features.multi_stop_parcels`, more drop-offs up to `limits.parcel_max_stops`.
+  3. **When and who pays:** now or a chosen time; sender or recipient (the recipient pays cash at drop-off).
+  4. **Operator:** `POST /me/parcels/options`, cheapest first; operators that can't take it say why (needs weight or size, closed, can't collect then). One usable operator is chosen for the customer.
+  5. **Pay:** `POST /me/parcels/quote`, then the shared review-and-pay step.
+- **Book a service:** a service's page shows **Book** instead of Add to cart; the options chosen there go to the booking screen.
+  - **When and where:** units (hours, days, months) within the service's minimum and maximum; a 14-day strip and the free times from `GET /catalogue/services/{id}/slots`; at the customer's place (saved or new address, with the call-out fee noted) or the provider's, or a choice when the service allows both; optional promo code.
+  - **Pay:** `POST /me/bookings/quote`, then the shared review-and-pay step with a note for the provider and the **cancellation policy** before paying. A time taken meanwhile (`slot_unavailable`) clears the choice and reloads the times.
+  - Services landing and provider pages reuse the vendor-type and store screens (services show "per hour / day / month").
+- **Shared review-and-pay step** (`checkout/quote_pay.dart`): price breakdown, payment methods with reasons, place with an idempotency key, the "price changed" notice, and a fresh quote when the old one ran out. Gateway payments go to the existing payment screen.
+- **Order details:**
+  - **Parcels:** package and who pays, each stop with its contact, its code while on the way and a tick when done (codes shown with their stop, not in a separate card).
+  - **Bookings:** time and place, the start code to give the provider, "The job is done" and "Something wasn't right" (reason of 5+ characters) when the provider has finished, the automatic confirmation time, and the fee before a late cancel.
+- **API:** `GET /app/settings` now also gives `booking_cancellation` (`free_until_hours`, `late_fee_percent`) so the app can show the policy before paying (tested).
+

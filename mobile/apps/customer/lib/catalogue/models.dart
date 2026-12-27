@@ -258,6 +258,7 @@ class Product {
     this.vendorName,
     this.isDeliverable = true,
     this.pricingUnit,
+    this.service,
   });
 
   factory Product.fromJson(Map<String, Object?> j) {
@@ -284,6 +285,7 @@ class Product {
       vendorName: vendor['name'] as String?,
       isDeliverable: j['is_deliverable'] != false,
       pricingUnit: service['pricing_unit'] as String?,
+      service: service.isEmpty ? null : ServiceInfo.fromJson(service),
     );
   }
 
@@ -307,6 +309,51 @@ class Product {
 
   /// Set for bookable services (fixed, hour, day, month).
   final String? pricingUnit;
+
+  /// How a bookable service is booked; null for goods.
+  final ServiceInfo? service;
+
+  bool get isService => pricingUnit != null;
+}
+
+/// Booking rules of a service (spec 09 §9.9).
+class ServiceInfo {
+  const ServiceInfo({
+    required this.pricingUnit,
+    this.minUnits = 1,
+    this.maxUnits,
+    this.locationMode = 'at_customer',
+    this.calloutFeeMode = 'none',
+    this.calloutFee = const Money(0, '₦0.00'),
+    this.durationMinutes,
+  });
+
+  factory ServiceInfo.fromJson(Map<String, Object?> j) => ServiceInfo(
+    pricingUnit: j['pricing_unit']?.toString() ?? 'fixed',
+    minUnits: (j['min_units'] as num?)?.toInt() ?? 1,
+    maxUnits: (j['max_units'] as num?)?.toInt(),
+    locationMode: j['location_mode']?.toString() ?? 'at_customer',
+    calloutFeeMode: j['callout_fee_mode']?.toString() ?? 'none',
+    calloutFee: j['callout_fee'] == null
+        ? const Money(0, '₦0.00')
+        : Money.fromJson(j['callout_fee']),
+    durationMinutes: (j['duration_minutes'] as num?)?.toInt(),
+  );
+
+  /// fixed, hour, day or month.
+  final String pricingUnit;
+  final int minUnits;
+  final int? maxUnits;
+
+  /// at_customer, at_provider or either.
+  final String locationMode;
+
+  /// none, flat or per_km (charged only when the job is at the customer's place).
+  final String calloutFeeMode;
+  final Money calloutFee;
+  final int? durationMinutes;
+
+  bool get hasUnits => pricingUnit != 'fixed';
 }
 
 class Review {

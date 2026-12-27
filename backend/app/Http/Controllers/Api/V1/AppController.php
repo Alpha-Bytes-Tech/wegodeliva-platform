@@ -57,6 +57,11 @@ class AppController extends Controller
                 'parcel_max_stops' => (int) $w['parcels']['max_stops'],
                 'ticket_photos' => (int) $w['app']['max_ticket_photos'],
             ],
+            // Shown before a booking is paid for (spec 09 §9.9 "cancellation policy").
+            'booking_cancellation' => [
+                'free_until_hours' => (int) $w['bookings']['free_cancel_hours'],
+                'late_fee_percent' => round((int) $w['bookings']['late_cancel_fee_bp'] / 100, 2),
+            ],
             'support' => $w['app']['support'],
             'support_categories' => $w['app']['support_categories'],
             'pages' => ContentPage::query()->where('is_published', true)->orderBy('slug')->get(['slug', 'title'])->map(fn (ContentPage $p) => ['slug' => $p->slug, 'title' => $p->title])->all(),

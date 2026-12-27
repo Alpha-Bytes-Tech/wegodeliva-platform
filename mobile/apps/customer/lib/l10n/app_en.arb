@@ -813,5 +813,184 @@
   "confirmPhoneTitle": "Confirm your phone number",
   "confirmPhoneShort": "Riders and stores use it to reach you.",
   "confirmPhoneMessage": "Please enter your phone number again so riders and stores can reach you.",
-  "later": "Later"
+  "later": "Later",
+  "required": "Required",
+  "now": "Now",
+  "where": "Where",
+  "distanceKm": "{km} km",
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "choosePayment": "Choose how to pay",
+  "addNewAddress": "Add a new address",
+  "chooseAddress": "Choose an address",
+  "chooseAnAddress": "Choose where the job happens.",
+  "sendParcel": "Send a parcel",
+  "parcelStepWhat": "What",
+  "parcelStepWhere": "Where",
+  "parcelStepWhen": "When",
+  "parcelStepOperator": "Operator",
+  "whatAreYouSending": "What are you sending?",
+  "noPackageTypes": "Parcels aren't available right now.",
+  "choosePackageType": "Choose what you're sending.",
+  "parcelSize": "Size and weight (optional)",
+  "parcelSizeHelp": "Some operators need these to give a price.",
+  "weightKg": "Weight",
+  "lengthCm": "Length",
+  "widthCm": "Width",
+  "heightCm": "Height",
+  "pickupFrom": "Pick up from",
+  "dropOffStop": "Drop-off {number}",
+  "@dropOffStop": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "senderName": "Sender's name",
+  "recipientName": "Recipient's name",
+  "noteForRider": "Note for the rider (optional)",
+  "addDropOff": "Add another drop-off",
+  "removeStop": "Remove this drop-off",
+  "whenToCollect": "When should it be picked up?",
+  "whoPays": "Who pays?",
+  "iPay": "I pay",
+  "recipientPays": "Recipient pays",
+  "recipientPaysHelp": "The recipient pays the rider in cash at drop-off.",
+  "senderPays": "Sender pays",
+  "findOperators": "See prices",
+  "chooseOperator": "Choose an operator",
+  "chooseAnOperator": "Choose an operator to continue.",
+  "noOperators": "No operator can take this parcel",
+  "noOperatorsMessage": "No operator covers all these addresses. Try other addresses or check again later.",
+  "operatorNeedsWeight": "Needs the weight: add it in the first step.",
+  "operatorNeedsSize": "Needs the length, width and height: add them in the first step.",
+  "operatorClosed": "Closed now: choose a later time.",
+  "operatorNotThen": "Can't collect at that time.",
+  "parcelFee": "Delivery",
+  "payCashAtPickup": "Pay cash at pickup",
+  "recipientPaysCash": "Recipient pays cash at drop-off",
+  "pickupStop": "Pickup",
+  "stopDone": "Done",
+  "stopCodeLabel": "Code for this stop: {code}",
+  "@stopCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "shareStopCodes": "Share each drop-off's code with the person there. The rider asks for it to finish the stop.",
+  "bookNow": "Book",
+  "bookTitle": "Book {name}",
+  "@bookTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingStepWhen": "When and where",
+  "howLong": "How long?",
+  "unitHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@unitHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unitDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@unitDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unitMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@unitMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseDay": "Choose a day",
+  "chooseTime": "Choose a time",
+  "chooseATime": "Choose a time to continue.",
+  "noSlots": "No free times that day. Try another day.",
+  "slotsFailed": "Couldn't load the free times.",
+  "notBookable": "This can't be booked right now.",
+  "atYourPlace": "At your place",
+  "atProviderPlace": "At the provider's place",
+  "calloutFee": "Call-out fee",
+  "calloutFeeFlat": "A call-out fee of {amount} applies at your place.",
+  "@calloutFeeFlat": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "calloutFeePerKm": "A call-out fee of {amount} per km applies at your place.",
+  "@calloutFeePerKm": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "noteForProvider": "Note for the provider (optional)",
+  "payAfterService": "Pay after the service",
+  "bookingCancelPolicy": "Free to cancel until {hours} hours before the start. After that, cancelling costs {percent}% of the service price.",
+  "@bookingCancelPolicy": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingFreeCancel": "You can cancel for free before the job starts.",
+  "bookingUntil": "Until {time}",
+  "@bookingUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "yourProvider": "Your provider",
+  "startCodeHelp": "Give this start code to the provider when they arrive. They need it to start the job.",
+  "confirmJobDone": "The job is done",
+  "jobConfirmed": "Thanks! The job is confirmed.",
+  "autoConfirmsAt": "If you don't reply, it's confirmed automatically on {time}.",
+  "@autoConfirmsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jobNotRight": "Something wasn't right",
+  "disputeMessage": "Tell us what went wrong. Support will look into it before the provider is paid.",
+  "whatWentWrong": "What went wrong?",
+  "disputeTooShort": "Please write at least 5 characters.",
+  "youReported": "You reported a problem",
+  "cancelFeeWarning": "It's less than the free-cancellation time before the start, so cancelling now costs {amount}.",
+  "@cancelFeeWarning": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }
