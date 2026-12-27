@@ -31,8 +31,8 @@ class AppController extends Controller
 
         return response()->json(['data' => [
             'app' => [
-                'min_version' => $w['app']['versions'][$app]['min'],
-                'latest_version' => $w['app']['versions'][$app]['latest'],
+                'min_version' => $w['app']['versions'][$app]['min'] ?: '0.0.0',
+                'latest_version' => $w['app']['versions'][$app]['latest'] ?: '0.0.0',
                 'store_urls' => $w['app']['store_urls'],
             ],
             'features' => [

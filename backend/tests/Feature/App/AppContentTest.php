@@ -21,6 +21,17 @@ beforeEach(function () {
     $this->admin = makeUser(RoleName::Admin);
 });
 
+it('asks no app to update unless a version is set', function () {
+    config(['wegodeliva.app.versions.customer' => ['min' => '', 'latest' => null]]);
+
+    $this->getJson('/api/v1/app/settings?app=customer')->assertOk()
+        ->assertJsonPath('data.app.min_version', '0.0.0')
+        ->assertJsonPath('data.app.latest_version', '0.0.0');
+
+    $this->getJson('/api/v1/app/settings?app=rider')->assertOk()
+        ->assertJsonPath('data.app.min_version', '0.0.0');
+});
+
 it('tells each app its versions, features, limits, support contacts and pages', function () {
     config(['wegodeliva.app.versions.customer.min' => '1.2.0', 'wegodeliva.app.support.whatsapp' => '+2348012345678', 'wegodeliva.payments.paystack' => true, 'wegodeliva.social.google_client_ids' => ['g'], 'wegodeliva.bookings.free_cancel_hours' => 6, 'wegodeliva.bookings.late_cancel_fee_bp' => 2500]);
     ContentPage::query()->forceCreate(['slug' => 'terms', 'title' => 'Terms', 'body' => '# Terms', 'is_published' => true]);
