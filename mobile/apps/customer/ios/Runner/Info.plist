@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>GMSApiKey</key>
+	<string>$(GOOGLE_MAPS_IOS_KEY)</string>
 	<key>CFBundleDisplayName</key>
 	<string>WeGoDeliva</string>
 	<key>CFBundleExecutable</key>

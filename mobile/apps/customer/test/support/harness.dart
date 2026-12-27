@@ -1,4 +1,9 @@
+import 'package:customer_app/addresses/address_repository.dart';
+import 'package:customer_app/addresses/pin_map.dart';
 import 'package:customer_app/app.dart';
+import 'package:customer_app/cart/cart_screen.dart';
+import 'package:customer_app/checkout/checkout_repository.dart';
+import 'package:customer_app/checkout/payment_screen.dart';
 import 'package:customer_app/catalogue/catalogue_providers.dart';
 import 'package:customer_app/catalogue/catalogue_repository.dart';
 import 'package:customer_app/discover/product_screen.dart';
@@ -9,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wegodeliva_core/wegodeliva_core.dart';
 
 import 'fake_catalogue.dart';
+import 'fake_checkout.dart';
 
 class FakeAuthRepository implements AuthRepository {
   int logouts = 0;
@@ -65,6 +71,7 @@ const home = SavedAddress(
   label: 'Home',
   line1: '1 Test Street',
   landmark: 'By the mosque',
+  city: 'Lagos',
   lat: 6.5,
   lng: 3.38,
   isDefault: true,
@@ -73,6 +80,7 @@ const office = SavedAddress(
   id: 'a-2',
   label: 'Office',
   line1: '2 Work Road',
+  city: 'Lagos',
   lat: 6.45,
   lng: 3.4,
 );
@@ -96,7 +104,10 @@ class Harness {
     AppSettings? appSettings,
     LocationService? location,
     FakeCatalogue? catalogue,
+    List<SavedAddress> addresses = const [office, home],
   }) : catalogue = catalogue ?? FakeCatalogue(),
+       addresses = FakeAddressRepository(addresses),
+       checkout = FakeCheckoutRepository(),
        storage = InMemoryTokenStorage(token),
        store = InMemoryKeyValueStore(),
        repository = FakeAuthRepository(),
@@ -117,17 +128,23 @@ class Harness {
         appSettingsProvider.overrideWith(
           (ref) async => appSettings ?? settings(),
         ),
-        savedAddressesProvider.overrideWith(
-          (ref) async => const [office, home],
-        ),
+        addressRepositoryProvider.overrideWithValue(this.addresses),
+        checkoutRepositoryProvider.overrideWithValue(checkout),
+        pinMapBuilderProvider.overrideWithValue(fakePinMap),
+        paymentBrowserProvider.overrideWithValue((url) async {
+          browsed.add(url);
+          return true;
+        }),
+        closePaymentBrowserProvider.overrideWithValue(() async {}),
         locationServiceProvider.overrideWithValue(
           location ?? FakeLocationService((lat: 6.6, lng: 3.35)),
         ),
         catalogueRepositoryProvider.overrideWithValue(this.catalogue),
         bannersProvider.overrideWith((ref, type) async => const []),
-        addToCartProvider.overrideWithValue(
-          (_, selection) => addedToCart.add(selection.totalKobo),
-        ),
+        addToCartProvider.overrideWithValue((context, ref, selection) {
+          addedToCart.add(selection.totalKobo);
+          return addToCart(context, ref, selection);
+        }),
         linkOpenerProvider.overrideWithValue((uri) async {
           opened.add(uri);
           return true;
@@ -137,6 +154,9 @@ class Harness {
   }
 
   final FakeCatalogue catalogue;
+  final FakeAddressRepository addresses;
+  final FakeCheckoutRepository checkout;
+  final List<Uri> browsed = [];
   final List<int> addedToCart = [];
   final InMemoryTokenStorage storage;
   final InMemoryKeyValueStore store;

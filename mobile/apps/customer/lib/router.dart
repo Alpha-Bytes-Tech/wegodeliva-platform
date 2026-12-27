@@ -3,7 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wegodeliva_auth/wegodeliva_auth.dart';
 
+import 'addresses/address_form_screen.dart';
+import 'addresses/addresses_screen.dart';
+import 'cart/cart_screen.dart';
+import 'checkout/checkout_screen.dart';
+import 'checkout/payment_screen.dart';
 import 'discover/favourites_screen.dart';
+import 'location/delivery_location.dart';
 import 'discover/product_screen.dart';
 import 'discover/search_screen.dart';
 import 'discover/store_screen.dart';
@@ -125,6 +131,46 @@ final routerProvider = Provider<GoRouter>(
         ),
       ),
       GoRoute(path: '/favourites', builder: (_, _) => const FavouritesScreen()),
+      GoRoute(path: CheckoutRoutes.cart, builder: (_, _) => const CartScreen()),
+      GoRoute(
+        path: CheckoutRoutes.checkout,
+        builder: (_, _) => const CheckoutScreen(),
+      ),
+      GoRoute(
+        path: '/pay/:code',
+        builder: (_, state) => PaymentScreen(
+          code: state.pathParameters['code']!,
+          returned: state.uri.queryParameters['returned'] == '1',
+        ),
+      ),
+      // The gateway sends the customer to wegodeliva.com/payment/return; as an App Link it
+      // reopens the app on the order being paid, which then checks with the server.
+      GoRoute(
+        path: '/payment/return',
+        redirect: (_, _) {
+          ref.read(closePaymentBrowserProvider)().ignore();
+          final code = ref.read(pendingPaymentProvider);
+          return code == null ? AuthRoutes.home : '/pay/$code?returned=1';
+        },
+      ),
+      GoRoute(
+        path: '/order-placed/:code',
+        builder: (_, state) =>
+            OrderPlacedScreen(code: state.pathParameters['code']!),
+      ),
+      GoRoute(
+        path: AddressRoutes.list,
+        builder: (_, _) => const AddressesScreen(),
+      ),
+      GoRoute(
+        path: AddressRoutes.create,
+        builder: (_, _) => const AddressFormScreen(),
+      ),
+      GoRoute(
+        path: AddressRoutes.edit,
+        builder: (_, state) =>
+            AddressFormScreen(existing: state.extra as SavedAddress?),
+      ),
       GoRoute(
         path: '/o/:code',
         builder: (context, state) =>

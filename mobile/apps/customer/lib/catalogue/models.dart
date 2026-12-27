@@ -32,6 +32,9 @@ class Money {
   final int kobo;
   final String formatted;
 
+  /// A deduction, shown with a minus sign.
+  Money get negated => Money.ofKobo(-kobo);
+
   @override
   String toString() => formatted;
 }
@@ -250,8 +253,10 @@ class Product {
     this.ratingAverage = 0,
     this.ratingCount = 0,
     this.optionGroups = const [],
+    this.vendorId,
     this.vendorSlug,
     this.vendorName,
+    this.isDeliverable = true,
     this.pricingUnit,
   });
 
@@ -274,8 +279,10 @@ class Product {
       optionGroups: _list(
         j['option_groups'],
       ).map((g) => OptionGroup.fromJson(_map(g))).toList(),
+      vendorId: vendor['id'] as String?,
       vendorSlug: vendor['slug'] as String?,
       vendorName: vendor['name'] as String?,
+      isDeliverable: j['is_deliverable'] != false,
       pricingUnit: service['pricing_unit'] as String?,
     );
   }
@@ -291,8 +298,12 @@ class Product {
   final double ratingAverage;
   final int ratingCount;
   final List<OptionGroup> optionGroups;
+  final String? vendorId;
   final String? vendorSlug;
   final String? vendorName;
+
+  /// False for items sold for pickup only.
+  final bool isDeliverable;
 
   /// Set for bookable services (fixed, hour, day, month).
   final String? pricingUnit;

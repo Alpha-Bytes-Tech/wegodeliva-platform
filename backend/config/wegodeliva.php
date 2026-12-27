@@ -20,6 +20,20 @@ return [
         'max_addresses' => 20,
     ],
 
+    // Address search and pin-to-address lookups (Phase 3 plan, owner decision 1). The key stays on
+    // the server, restricted to Places API (New) and Geocoding API; without one, search is off and
+    // the app falls back to the map pin.
+    'maps' => [
+        'server_key' => env('GOOGLE_MAPS_SERVER_KEY'),
+        'region' => 'ng',
+        'language' => 'en',
+        // Suggestions near the customer come first within this distance.
+        'bias_radius_m' => 30000,
+        'timeout_seconds' => 5,
+        // Pin-to-address answers are reused for points within about 11 m (4 decimal places).
+        'reverse_cache_minutes' => 1440,
+    ],
+
     // Pricing defaults (spec 05, spec 13 "Fees and commission"). Rates are basis points.
     'pricing' => [
         'vat_rate_bp' => (int) env('VAT_RATE_BP', 750),

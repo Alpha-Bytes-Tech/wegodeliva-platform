@@ -17,7 +17,8 @@ class AddressRequest extends ApiRequest
         return [
             'label' => ['nullable', 'string', 'max:40'],
             'line1' => [$required, 'string', 'min:3', 'max:255'],
-            'landmark' => ['nullable', 'string', 'max:255'],
+            // Required (spec 09 "New / edit address"): riders find Lagos addresses by landmark.
+            'landmark' => [$required, 'string', 'min:3', 'max:255'],
             'area' => ['nullable', 'string', 'max:120'],
             'lat' => [$required, 'numeric', 'between:-90,90'],
             'lng' => [$required, 'numeric', 'between:-180,180'],

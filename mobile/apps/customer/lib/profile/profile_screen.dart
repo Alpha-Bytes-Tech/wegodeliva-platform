@@ -42,6 +42,11 @@ class ProfileScreen extends ConsumerWidget {
             title: Text(l10n.favouritesTitle),
             onTap: () => context.push('/favourites'),
           ),
+          ListTile(
+            leading: const Icon(Icons.place_outlined),
+            title: Text(l10n.addressesTitle),
+            onTap: () => context.push('/addresses'),
+          ),
           const Divider(),
           Padding(
             padding: const EdgeInsets.fromLTRB(

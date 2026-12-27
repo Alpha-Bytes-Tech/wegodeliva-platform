@@ -16,6 +16,7 @@ const mamaPut = Vendor(
   featured: true,
   minOrder: Money(100000, '₦1,000'),
   allowsScheduled: true,
+  acceptsPickup: true,
   address: '12 Herbert Macaulay Way, Yaba',
   hours: [OpeningHours(weekday: 1, opens: '08:00', closes: '22:00')],
   menus: [
@@ -52,6 +53,7 @@ const jollof = Product(
   description: 'Smoky party jollof',
   price: Money(150000, '₦1,500'),
   originalPrice: Money(180000, '₦1,800'),
+  vendorId: 'v-1',
   vendorSlug: 'mama-put',
   vendorName: 'Mama Put Kitchen',
   optionGroups: [
@@ -91,6 +93,7 @@ const zobo = Product(
   name: 'Zobo',
   price: Money(50000, '₦500'),
   inStock: false,
+  vendorId: 'v-1',
   vendorSlug: 'mama-put',
   vendorName: 'Mama Put Kitchen',
 );
@@ -162,7 +165,10 @@ class FakeCatalogue implements CatalogueRepository {
 
   @override
   Future<Product> product(String id) async =>
-      const [jollof, zobo].firstWhere((p) => p.id == id);
+      extraProducts[id] ?? const [jollof, zobo].firstWhere((p) => p.id == id);
+
+  /// Products a test adds, e.g. one from another store.
+  final extraProducts = <String, Product>{};
 
   @override
   Future<Page<Review>> reviews(String slug, {String? cursor}) async => Page([

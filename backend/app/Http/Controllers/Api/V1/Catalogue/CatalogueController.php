@@ -88,7 +88,7 @@ class CatalogueController extends Controller
         $city = $locator->cityAt($lat, $lng, $zone);
 
         return response()->json(['data' => [
-            'zone' => $zone === null ? null : ['id' => $zone->uuid, 'name' => $zone->name, 'is_campus' => $zone->is_campus],
+            'zone' => $zone === null ? null : ['id' => $zone->uuid, 'name' => $zone->name, 'is_campus' => $zone->is_campus, 'buildings' => $zone->buildings()],
             'city' => $city === null ? null : ['slug' => $city->slug, 'name' => $city->name],
             'covered' => $city !== null,
         ]]);

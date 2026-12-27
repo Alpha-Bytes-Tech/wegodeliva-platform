@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $slug
  * @property bool $is_active
  * @property bool $is_campus
+ * @property list<string>|null $campus_buildings
  * @property int|null $default_delivery_fee_kobo
  * @property int $rider_search_radius_m
  * @property string|null $notes
@@ -26,7 +27,7 @@ class Zone extends Model
     use HasUuids;
 
     protected $fillable = [
-        'name', 'slug', 'is_active', 'is_campus', 'default_delivery_fee_kobo',
+        'name', 'slug', 'is_active', 'is_campus', 'campus_buildings', 'default_delivery_fee_kobo',
         'rider_search_radius_m', 'notes',
     ];
 
@@ -42,6 +43,7 @@ class Zone extends Model
         return [
             'is_active' => 'boolean',
             'is_campus' => 'boolean',
+            'campus_buildings' => 'array',
             'default_delivery_fee_kobo' => 'integer',
             'rider_search_radius_m' => 'integer',
         ];
@@ -51,5 +53,15 @@ class Zone extends Model
     public function city(): BelongsTo
     {
         return $this->belongsTo(City::class);
+    }
+
+    /**
+     * The buildings the app offers for a campus zone; none for other zones.
+     *
+     * @return list<string>
+     */
+    public function buildings(): array
+    {
+        return $this->is_campus ? array_values(array_filter((array) $this->campus_buildings, 'is_string')) : [];
     }
 }

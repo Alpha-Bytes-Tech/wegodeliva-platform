@@ -198,7 +198,6 @@
       }
     }
   },
-  "cartComingSoon": "The cart arrives in the next update.",
   "chooseOne": "Choose 1",
   "chooseBetween": "Choose {min}–{max}",
   "@chooseBetween": {
@@ -223,5 +222,214 @@
   "favouritesTitle": "Favourites",
   "favouritesFailed": "Couldn't load your favourites.",
   "noFavouriteStores": "No saved stores yet. Tap the heart on a store to save it.",
-  "noFavouriteProducts": "No saved products yet."
+  "noFavouriteProducts": "No saved products yet.",
+  "cartTitle": "Cart",
+  "cartWithItems": "{count, plural, =1{Cart, 1 item} other{Cart, {count} items}}",
+  "@cartWithItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartEmpty": "Your cart is empty",
+  "cartEmptyMessage": "Add something from a store to get started.",
+  "browseStores": "Browse stores",
+  "addMoreItems": "Add more items",
+  "addedToCart": "{name} added to your cart",
+  "@addedToCart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "viewCart": "View cart",
+  "newCartTitle": "Start a new cart?",
+  "newCartMessage": "Your cart has items from {current}. A cart holds one store's items, so adding from {next} clears it.",
+  "@newCartMessage": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "startNewCart": "Start new cart",
+  "clearCartTitle": "Remove everything from your cart?",
+  "removeItem": "Remove {name}",
+  "@removeItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteForStore": "Note for the store",
+  "noteForStoreHint": "For example: no pepper, please",
+  "promoCode": "Promo code",
+  "promoCodeHelp": "Checked when you check out",
+  "subtotal": "Subtotal",
+  "feesAtCheckout": "Delivery, fees and any discount are worked out at checkout.",
+  "goToCheckout": "Go to checkout",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "ok": "OK",
+  "apply": "Apply",
+  "remove": "Remove",
+  "saving": "Saving…",
+  "networkError": "Check your internet connection and try again.",
+  "moreActions": "More actions",
+  "addressesTitle": "My addresses",
+  "addAddress": "Add an address",
+  "noSavedAddressesMessage": "Save the places you order to, with a landmark so riders find you.",
+  "defaultAddress": "Default address",
+  "makeDefault": "Make default",
+  "deleteAddressTitle": "Delete this address?",
+  "addressActionFailed": "That didn't work. Please try again.",
+  "newAddressTitle": "New address",
+  "editAddressTitle": "Edit address",
+  "searchAddressHint": "Search for a street, estate or building",
+  "mapPinHint": "Move the map so the pin sits on your door.",
+  "useMyLocation": "Use my location",
+  "pinCheckFailed": "We couldn't check this spot.",
+  "notDeliveringHere": "We don't deliver here yet.",
+  "line1Label": "Street address or building",
+  "line1Required": "Enter the street address or building.",
+  "landmarkLabel": "Landmark",
+  "landmarkHelp": "Something a rider can see, like \"opposite the blue gate\"",
+  "landmarkRequired": "Add a landmark so the rider can find you.",
+  "campusBuildingLabel": "Hall or building",
+  "areaLabel": "Area (optional)",
+  "labelLabel": "Name this address (optional)",
+  "labelHome": "Home",
+  "labelWork": "Work",
+  "labelHostel": "Hostel",
+  "receiverTitle": "Someone else receiving?",
+  "receiverHelp": "Leave blank if it's you.",
+  "receiverName": "Their name",
+  "receiverPhone": "Their phone number",
+  "invalidPhone": "Enter a Nigerian mobile number, like 0803 123 4567.",
+  "saveAddress": "Save address",
+  "searchAddressFailed": "Search didn't work. Try again or use the map pin.",
+  "placeNotFound": "We couldn't find that place. Choose another or use the map pin.",
+  "searchUnavailableTitle": "Search is not available right now",
+  "searchUnavailableMessage": "Move the map pin to your address instead.",
+  "useMapPin": "Use the map pin instead",
+  "checkoutTitle": "Checkout",
+  "stepDelivery": "Delivery",
+  "stepPayment": "Payment",
+  "stepReview": "Review",
+  "stepOf": "Step {step} of {total}: {name}",
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "continueLabel": "Continue",
+  "placeOrder": "Place order · {total}",
+  "@placeOrder": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "placingOrder": "Placing your order…",
+  "deliverTo": "Deliver to",
+  "pickUpFrom": "Pick up from",
+  "when": "When",
+  "asSoonAsPossible": "As soon as possible",
+  "scheduleLater": "Schedule",
+  "editCart": "Edit cart",
+  "payWith": "Pay with",
+  "payCard": "Card, transfer or USSD (Paystack)",
+  "payFlutterwave": "Card, transfer or USSD (Flutterwave)",
+  "payCardHint": "You'll pay on a secure page, then come back here.",
+  "payWallet": "WeGoDeliva wallet",
+  "payWalletHint": "Paid from your balance straight away.",
+  "payOnDelivery": "Pay on delivery",
+  "payOnDeliveryHint": "Cash or transfer to the rider when your order arrives.",
+  "walletTooLow": "Your wallet balance is too low for this order.",
+  "podAboveLimit": "Not available for an order this large.",
+  "methodUnavailable": "Not available for this order.",
+  "tipRider": "Tip your rider",
+  "noTip": "No tip",
+  "customTip": "Other amount",
+  "tipAmount": "Tip amount",
+  "tipHelp": "All of your tip goes to the rider.",
+  "discount": "Discount",
+  "deliveryFee": "Delivery fee",
+  "deliveryDiscount": "Delivery discount",
+  "serviceFee": "Service fee",
+  "vat": "VAT",
+  "tip": "Tip",
+  "total": "Total",
+  "couponRemoved": "We removed code {code}: {reason}",
+  "@couponRemoved": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "priceChangedTitle": "The price has changed",
+  "priceChangedMessage": "Prices or availability changed while you were checking out. Your total was {previous} and is now {current}. Check your order, then place it again.",
+  "@priceChangedMessage": {
+    "placeholders": {
+      "previous": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPlacedTitle": "Order placed",
+  "orderPlacedMessage": "Your order code is {code}. We'll let you know as soon as the store accepts it.",
+  "@orderPlacedMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "trackOrder": "Track order",
+  "backToHome": "Back to home",
+  "viewOrder": "View order",
+  "paymentTitle": "Pay for {code}",
+  "@paymentTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentStarting": "Opening secure payment",
+  "paymentStartingMessage": "You'll pay on Paystack or Flutterwave's secure page.",
+  "paymentWaiting": "Finish paying on the secure page",
+  "paymentWaitingMessage": "When you're done, come back to the app and we'll confirm your payment.",
+  "paymentVerifying": "Confirming your payment",
+  "paymentVerifyingMessage": "This takes a few seconds.",
+  "paymentPending": "We haven't received your payment yet",
+  "paymentPendingMessage": "If you've paid, it can take a minute to come through. Check again, or reopen the payment page.",
+  "paymentFailed": "Payment didn't go through",
+  "paymentFailedMessage": "You haven't been charged for this order. Try again, or choose another way to pay.",
+  "paymentError": "We couldn't open the payment page",
+  "paymentCheck": "I've paid — check now",
+  "paymentReopen": "Reopen payment page",
+  "paymentTryAgain": "Try again"
 }

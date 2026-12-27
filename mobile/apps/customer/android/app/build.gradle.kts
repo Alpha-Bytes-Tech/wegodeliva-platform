@@ -27,6 +27,26 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Google Maps key, restricted in Google Cloud to this app's package names and SHA-1s.
+        // CI passes it from the GOOGLE_MAPS_ANDROID_KEY secret; locally, set the same environment
+        // variable. Without it the app still builds, but the map shows blank.
+        manifestPlaceholders["mapsApiKey"] = System.getenv("GOOGLE_MAPS_ANDROID_KEY") ?: ""
+    }
+
+    // Test builds are signed with one fixed key, so its SHA-1 can be added to the Maps key's
+    // restrictions. CI writes the keystore from the STAGING_KEYSTORE_BASE64 secret and points
+    // STAGING_KEYSTORE_PATH at it; without it, the debug key is used (maps will not load).
+    val stagingKeystore = System.getenv("STAGING_KEYSTORE_PATH")?.let { file(it) }?.takeIf { it.exists() }
+    signingConfigs {
+        if (stagingKeystore != null) {
+            create("staging") {
+                storeFile = stagingKeystore
+                storePassword = System.getenv("STAGING_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("STAGING_KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "wegodeliva-staging"
+                keyPassword = System.getenv("STAGING_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+                    ?: System.getenv("STAGING_KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     flavorDimensions += "environment"
@@ -49,9 +69,9 @@ android {
 
     buildTypes {
         release {
-            // Release signing uses the existing upload key from the CI secret store (Phase 7).
+            // Store releases will use the existing upload key from the CI secret store (Phase 7).
             // Never commit keystores or key.properties.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("staging") ?: signingConfigs.getByName("debug")
         }
     }
 }

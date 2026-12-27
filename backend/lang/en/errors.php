@@ -67,6 +67,8 @@ return [
     'stop_not_completable' => 'This stop cannot be completed now.',
     'stops_incomplete' => 'Complete the earlier drop-offs first.',
     'uploads_unavailable' => 'Uploads are not available right now. Please try again later.',
+    'places_unavailable' => 'Address search is not available right now. Move the map pin to your address instead.',
+    'place_not_found' => 'We could not find that place. Please choose another or use the map pin.',
     'password_incorrect' => 'That password is not correct.',
     'email_taken' => 'Another account uses this email address.',
     'account_delete_blocked' => 'Your account cannot be deleted yet.',

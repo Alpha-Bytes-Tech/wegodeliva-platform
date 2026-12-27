@@ -87,6 +87,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('wallet', fn (Request $request) => Limit::perMinute(30)->by('wallet:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
 
         // Checkout (quote, place, cancel) per user (CLAUDE.md §4).
+        // Each keystroke can search, so a little more room than checkout; bounded to cap Google costs.
+        RateLimiter::for('places', fn (Request $request) => Limit::perMinute(60)->by('places:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
         RateLimiter::for('checkout', fn (Request $request) => Limit::perMinute(30)->by('checkout:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
 
         // Signed upload URLs and support tickets per user.
