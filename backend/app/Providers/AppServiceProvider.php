@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\RoleName;
 use App\Enums\VendorMemberRole;
 use App\Listeners\NotificationRouter;
+use App\Listeners\RealtimeRelay;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\Pricing\PricingSettings;
@@ -29,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::subscribe(NotificationRouter::class);
+        Event::subscribe(RealtimeRelay::class);
 
         // Catch lazy loading and silently discarded attributes during development and tests.
         Model::shouldBeStrict(! $this->app->isProduction());
@@ -97,6 +99,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Handover code tries per user, on top of the three-attempt lock per order.
         RateLimiter::for('handover', fn (Request $request) => Limit::perMinute(10)->by('handover:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        RateLimiter::for('realtime', fn (Request $request) => Limit::perMinute(30)->by('realtime:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
 
         RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute(600)->by('webhooks:'.$request->ip()));
 

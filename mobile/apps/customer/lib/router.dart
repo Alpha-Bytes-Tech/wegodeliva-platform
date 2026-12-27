@@ -10,13 +10,15 @@ import 'checkout/checkout_screen.dart';
 import 'checkout/payment_screen.dart';
 import 'discover/favourites_screen.dart';
 import 'location/delivery_location.dart';
+import 'orders/order_screen.dart';
+import 'orders/orders_screen.dart';
+import 'orders/rate_order_screen.dart';
 import 'discover/product_screen.dart';
 import 'discover/search_screen.dart';
 import 'discover/store_screen.dart';
 import 'discover/vendor_type_screen.dart';
 import 'home/home_screen.dart';
 import 'l10n/generated/app_localizations.dart';
-import 'links/link_placeholder.dart';
 import 'profile/page_screen.dart';
 import 'profile/profile_screen.dart';
 import 'shell/app_shell.dart';
@@ -62,14 +64,7 @@ final routerProvider = Provider<GoRouter>(
           routes: [
             GoRoute(
               path: CustomerRoutes.orders,
-              builder: (context, _) {
-                final l10n = AppLocalizations.of(context);
-                return TabPlaceholder(
-                  title: l10n.tabOrders,
-                  icon: Icons.receipt_long_outlined,
-                  message: l10n.ordersComingMessage,
-                );
-              },
+              builder: (_, _) => const OrdersScreen(),
             ),
           ],
         ),
@@ -173,8 +168,14 @@ final routerProvider = Provider<GoRouter>(
       ),
       GoRoute(
         path: '/o/:code',
-        builder: (context, state) =>
-            LinkPlaceholder(title: state.pathParameters['code']!),
+        builder: (_, state) => OrderScreen(code: state.pathParameters['code']!),
+        routes: [
+          GoRoute(
+            path: 'rate',
+            builder: (_, state) =>
+                RateOrderScreen(code: state.pathParameters['code']!),
+          ),
+        ],
       ),
     ],
   ),

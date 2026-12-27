@@ -61,6 +61,8 @@ Last updated: 2026-12-27
 - 2026-12-27 — **Milestone 3.4, addresses, cart and checkout** (customer app): addresses on a pin-drop map with server-side place search and pin lookup (Google key stays on the server), required landmark, campus halls list, "we don't deliver here"; one-store cart kept on the device; 3-step checkout priced by the server quote with promo code, tip, scheduling, "price changed" re-confirmation and safe retries; card/transfer/USSD payment in an in-app browser with server verification; order placed screen. CI checks the Maps key secrets and can sign test APKs with a fixed key.
 - 2026-11-23 — **Milestone 2.9b, service bookings** (owner decisions: 50% late-cancellation fee within 12 h; provider paid on confirmation): services as products of a services store (ADR 0014) with pricing unit, units, location, call-out fee, capacity and duration; free-slot lookup; booking quotes and placement through the normal checkout; provider confirm/decline, start with the customer's code, complete; customer confirm or report a problem; admin dispute resolution; `bookings:monitor` for acceptance timeouts, reminders and auto-confirmation. Phase 2 milestones are all built.
 
+- 2026-12-27 — **Milestone 3.5, orders and tracking** (customer app + API): Orders tab (active, past, bookings); order details with status, estimated time, handover code, store and drop-off map, rider, price breakdown and history; pay now, cancel, order again, report a problem; rating store, rider and items. Live status over Supabase Realtime with Laravel-minted, order-scoped tokens and queued broadcasts after commit, falling back to polling every 30 s and refresh on resume.
+
 ## In progress
 
 - Owner: turn on the scheduler in Laravel Cloud (needed from 2.4 for scheduled orders; from 2.5 for payment timeouts and reconciliation; from 2.6 for store timeouts and order alerts; from 2.9b for booking timeouts, reminders and auto-confirmation).
@@ -68,6 +70,7 @@ Last updated: 2026-12-27
 - Owner (before real payouts): enable Paystack Transfers and turn off the transfer OTP, get Flutterwave Transfers approved, and fund the transfer balance.
 - Owner (uploads, from 3.1): create a private Supabase Storage bucket `uploads`; add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Laravel Cloud; set `SUPPORT_WHATSAPP`.
 - Owner (Maps, from 3.4): `GOOGLE_MAPS_SERVER_KEY` in Laravel Cloud (then redeploy); GitHub secrets `GOOGLE_MAPS_ANDROID_KEY` and `GOOGLE_MAPS_IOS_KEY` (reported added 2026-12-27; CI confirms). Create a staging signing key and add `STAGING_KEYSTORE_BASE64`, `STAGING_KEYSTORE_PASSWORD` (and `STAGING_KEY_ALIAS` if not `wegodeliva-staging`) as GitHub secrets; then add its SHA-1 from the CI log to the Android Maps key's restrictions.
+- Owner (live tracking, from 3.5): add `SUPABASE_ANON_KEY` and `SUPABASE_JWT_SECRET` (Supabase → Project Settings → API / JWT) to Laravel Cloud next to `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and run a queue worker (broadcasts are queued). Approve applying the Realtime channel policy (`supabase/migrations/20261227090000_realtime_private_channels.sql`) to the staging project. Until then the app falls back to refreshing every 30 seconds.
 - Owner (push notifications): add the Firebase service-account key, base64-encoded, to Laravel Cloud as `FIREBASE_CREDENTIALS_BASE64`.
 - Owner: queue worker on Laravel Cloud (needed from 2.8: every notification goes through the queue), Brevo (domain DNS + SMTP key), removing Supabase secrets from the Vercel project, deleting `SUPER_ADMIN_PASSWORD` from Laravel Cloud.
 
@@ -77,7 +80,7 @@ Last updated: 2026-12-27
 2. Before launch: publish `assetlinks.json` and `apple-app-site-association` on wegodeliva.com for App Links / Universal Links.
 3. Phase 1 leftovers: admin TOTP; iOS flavour schemes + privacy manifest + Sign in with Apple capability (needs a Mac); FCM wiring once Firebase access is granted; OpenAPI generation for the API; `X-App-Version` / 426 check; move CI and code to Flutter 3.48 (`material.dart` deprecation) in its own PR.
 4. Phase 3 note: the apps must show the phone re-confirmation screen when `phone_confirmation_required` is true and offer "set a password" after first verification (ADR 0012).
-5. Phase 3 — next milestone 3.5, live order tracking.
+5. Phase 3 — next milestone 3.6, wallet, referrals, profile, inbox and support (with the Home "order again" strip).
 
 ## Blockers / owner actions
 

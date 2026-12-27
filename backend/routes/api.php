@@ -146,6 +146,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('orders', [OrderController::class, 'index']);
         Route::get('orders/{code}', [OrderController::class, 'show']);
         Route::post('orders/{code}/reorder', [OrderController::class, 'reorder']);
+        Route::post('orders/{code}/live', [OrderController::class, 'live'])->middleware('throttle:realtime');
         Route::get('support-tickets', [SupportTicketController::class, 'index']);
         Route::post('support-tickets', [SupportTicketController::class, 'store'])->middleware('throttle:support');
         Route::get('support-tickets/{ticket}', [SupportTicketController::class, 'show'])->whereUuid('ticket');

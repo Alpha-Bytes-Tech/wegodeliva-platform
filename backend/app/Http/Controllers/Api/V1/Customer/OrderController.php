@@ -20,6 +20,7 @@ use App\Services\Orders\OrderPlacer;
 use App\Services\Orders\QuoteBuilder;
 use App\Services\Orders\QuoteInput;
 use App\Services\Orders\QuoteStore;
+use App\Services\Realtime\Realtime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
@@ -64,6 +65,8 @@ class OrderController extends Controller
         $customer = $request->user();
         $validated = $request->validate([
             'state' => ['nullable', 'in:active,past'],
+            // Orders and bookings have their own tabs in the app.
+            'kind' => ['nullable', 'in:orders,bookings'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
         $final = array_map(fn (OrderStatus $s) => $s->value, array_filter(OrderStatus::cases(), fn (OrderStatus $s) => $s->isFinal()));
@@ -73,6 +76,8 @@ class OrderController extends Controller
             ->with('vendor', 'items')
             ->when(($validated['state'] ?? null) === 'active', fn (Builder $q) => $q->whereNotIn('status', $final))
             ->when(($validated['state'] ?? null) === 'past', fn (Builder $q) => $q->whereIn('status', $final))
+            ->when(($validated['kind'] ?? null) === 'orders', fn (Builder $q) => $q->where('type', '!=', Order::TYPE_SERVICE))
+            ->when(($validated['kind'] ?? null) === 'bookings', fn (Builder $q) => $q->where('type', Order::TYPE_SERVICE))
             ->orderByDesc('id')
             ->cursorPaginate((int) ($validated['per_page'] ?? 20));
 
@@ -141,6 +146,22 @@ class OrderController extends Controller
         ]]);
     }
 
+    /**
+     * Live updates for one order (ADR 0004): a short-lived token for that order's private
+     * Realtime channel. Finished orders have nothing left to watch.
+     */
+    public function live(Request $request, string $code, Realtime $realtime): JsonResponse
+    {
+        $order = $this->own($request, $code);
+        if ($order->status->isFinal()) {
+            throw new ApiException('order_finished', 409, meta: ['status' => $order->status->value]);
+        }
+        /** @var User $customer */
+        $customer = $request->user();
+
+        return response()->json(['data' => $realtime->access($customer, [Realtime::orderTopic($order->uuid)])]);
+    }
+
     /** The caller's own order; anyone else's answers 404 (spec 14 §14.1). */
     private function own(Request $request, string $code): Order
     {
@@ -153,6 +174,6 @@ class OrderController extends Controller
 
     private function loaded(Order $order): Order
     {
-        return $order->load('vendor', 'items', 'fees', 'history');
+        return $order->load('vendor', 'items.product', 'fees', 'history', 'rider', 'reviews');
     }
 }

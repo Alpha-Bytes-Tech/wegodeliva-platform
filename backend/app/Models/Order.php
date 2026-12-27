@@ -256,4 +256,10 @@ class Order extends Model
     {
         return $this->hasMany(OrderStatusHistory::class)->orderBy('id');
     }
+
+    /** @return HasMany<Review, $this> */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
 }
