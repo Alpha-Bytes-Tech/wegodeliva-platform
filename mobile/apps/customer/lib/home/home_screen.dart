@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:wegodeliva_core/wegodeliva_core.dart';
 import 'package:wegodeliva_ui/wegodeliva_ui.dart';
 
+import '../cart/cart_screen.dart';
 import '../catalogue/catalogue_providers.dart';
 import '../catalogue/models.dart';
 import '../catalogue/widgets.dart';
@@ -47,7 +48,11 @@ class HomeScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const AddressChip(), toolbarHeight: 64),
+      appBar: AppBar(
+        title: const AddressChip(),
+        toolbarHeight: 64,
+        actions: const [CartButton()],
+      ),
       body: RefreshIndicator(
         onRefresh: refresh,
         child: CustomScrollView(

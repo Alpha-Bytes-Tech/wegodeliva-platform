@@ -223,6 +223,29 @@ void main() {
     );
   });
 
+  test(
+    'sends extra headers, such as an idempotency key, with the body',
+    () async {
+      final adapter = FakeAdapter(
+        (_) => FakeAdapter.json(201, {
+          'data': <String, Object?>{'code': 'X'},
+        }),
+      );
+
+      final data = await clientWith(adapter).postJson(
+        '/me/orders',
+        {'quote_id': 'q-1'},
+        headers: {'Idempotency-Key': 'k-1'},
+      );
+
+      final request = adapter.requests.single;
+      expect(data, {'code': 'X'});
+      expect(request.method, 'POST');
+      expect(request.headers['Idempotency-Key'], 'k-1');
+      expect(request.data, {'quote_id': 'q-1'});
+    },
+  );
+
   test('maps the API error envelope to ApiException', () async {
     final adapter = FakeAdapter(
       (_) => FakeAdapter.json(422, {

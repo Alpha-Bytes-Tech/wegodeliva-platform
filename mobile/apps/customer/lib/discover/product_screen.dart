@@ -3,21 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wegodeliva_ui/wegodeliva_ui.dart';
 
+import '../cart/cart_screen.dart';
 import '../catalogue/catalogue_providers.dart';
 import '../catalogue/models.dart';
 import '../catalogue/option_selection.dart';
 import '../catalogue/widgets.dart';
 import '../l10n/generated/app_localizations.dart';
 
-/// What "Add to cart" does; the cart arrives in 3.4 and replaces this.
+/// What "Add to cart" does: puts the selection in the cart, asking first when the cart holds
+/// another store's items. Tests can swap it.
 final addToCartProvider =
-    Provider<void Function(BuildContext, OptionSelection)>(
-      (ref) =>
-          (context, selection) => ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppLocalizations.of(context).cartComingSoon),
-            ),
-          ),
+    Provider<Future<void> Function(BuildContext, WidgetRef, OptionSelection)>(
+      (ref) => addToCart,
     );
 
 /// A product (spec 09 "Product details"): images, price, options with their rules, quantity and
@@ -57,7 +54,10 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
         return Scaffold(
           appBar: AppBar(
             title: Text(p.name),
-            actions: [_FavouriteProductButton(product: p)],
+            actions: [
+              _FavouriteProductButton(product: p),
+              const CartButton(),
+            ],
           ),
           body: ListView(
             children: [
@@ -167,7 +167,11 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                                 setState(() => _showMissing = true);
                                 return;
                               }
-                              ref.read(addToCartProvider)(context, selection);
+                              ref.read(addToCartProvider)(
+                                context,
+                                ref,
+                                selection,
+                              );
                             },
                     ),
                   ),

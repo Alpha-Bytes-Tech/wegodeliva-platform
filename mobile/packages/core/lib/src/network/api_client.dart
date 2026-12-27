@@ -77,17 +77,19 @@ class ApiClient {
   final Dio dio;
   final AppLogger _logger;
 
-  /// Sends a request and returns the `data` member of the JSON response.
+  /// Sends a request and returns the `data` member of the JSON response. [headers] carry
+  /// per-request extras such as `Idempotency-Key`.
   Future<Object?> send(
     String method,
     String path, {
     Map<String, Object?>? body,
+    Map<String, String>? headers,
   }) async {
     try {
       final response = await dio.request<Object?>(
         path,
         data: body,
-        options: Options(method: method),
+        options: Options(method: method, headers: headers),
       );
       final data = response.data;
       return data is Map ? data['data'] : null;
@@ -102,8 +104,9 @@ class ApiClient {
 
   Future<Map<String, Object?>> postJson(
     String path,
-    Map<String, Object?> body,
-  ) async => _asMap(await send('POST', path, body: body));
+    Map<String, Object?> body, {
+    Map<String, String>? headers,
+  }) async => _asMap(await send('POST', path, body: body, headers: headers));
 
   Future<Map<String, Object?>> getJson(String path) async =>
       _asMap(await send('GET', path));
@@ -117,7 +120,9 @@ class ApiClient {
       throw const ApiException(ApiError.unknown);
     } on DioException catch (e) {
       final exception = toApiException(e);
-      _logger.warning('← GET $path failed: ${exception.statusCode} ${exception.code}');
+      _logger.warning(
+        '← GET $path failed: ${exception.statusCode} ${exception.code}',
+      );
       throw exception;
     }
   }

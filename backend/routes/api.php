@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\V1\Customer\FavouriteController;
 use App\Http\Controllers\Api\V1\Customer\OrderController;
 use App\Http\Controllers\Api\V1\Customer\ParcelController as CustomerParcelController;
 use App\Http\Controllers\Api\V1\Customer\PaymentController;
+use App\Http\Controllers\Api\V1\Customer\PlacesController;
 use App\Http\Controllers\Api\V1\Customer\ReferralController;
 use App\Http\Controllers\Api\V1\Customer\ReviewController;
 use App\Http\Controllers\Api\V1\Customer\WalletController;
@@ -114,6 +115,11 @@ Route::prefix('v1')->group(function (): void {
         Route::post('addresses', [AddressController::class, 'store']);
         Route::patch('addresses/{uuid}', [AddressController::class, 'update'])->whereUuid('uuid');
         Route::delete('addresses/{uuid}', [AddressController::class, 'destroy'])->whereUuid('uuid');
+        Route::middleware('throttle:places')->group(function (): void {
+            Route::get('places/autocomplete', [PlacesController::class, 'autocomplete']);
+            Route::get('places/reverse', [PlacesController::class, 'reverse']);
+            Route::get('places/{placeId}', [PlacesController::class, 'details'])->where('placeId', '[A-Za-z0-9_-]{1,300}');
+        });
 
         Route::get('favourites', [FavouriteController::class, 'index']);
         Route::put('favourites/vendors/{uuid}', [FavouriteController::class, 'addVendor'])->whereUuid('uuid');

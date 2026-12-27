@@ -108,6 +108,26 @@ and unit and widget tests for cart, checkout and tracking.
   - Option groups follow the server's rules: choose 1 (radio), up to N (checkboxes), and required groups are flagged when missing.
   - Quantity and a live total, computed as (price + options) × quantity like the server.
   - Prescription items show a notice (the prescription flow is 3.9).
-  - "Add to cart" checks the options; the cart itself arrives in 3.4.
+  - "Add to cart" checks the options, then adds to the cart (3.4).
 - **Favourites** (from Profile): saved stores and products. Toggles update at once and fall back to the server's list if saving fails.
 - **Deep links:** `/v/{slug}` and `/p/{id}` now open the store and product pages.
+
+## 3.4 notes (as built)
+
+- **Addresses:**
+  - Add and edit on a map: the customer moves the map under a fixed pin. Each stop asks the server what is there (`GET /me/places/reverse`), which fills in the street and area unless the customer typed their own, and says which zone and city it falls in.
+  - "We don't deliver here yet" when the pin is outside every city; saving is blocked there.
+  - The landmark is now **required** (server and app), because riders rely on it.
+  - Campus zones can list their halls and buildings (`zones.campus_buildings`, managed in the admin panel in Phase 6). When a campus zone has a list, the app shows a dropdown; otherwise a text field.
+  - Search goes through the server (`GET /me/places/autocomplete` and `/me/places/{id}`), so the Google key never ships in the app. The server key is `GOOGLE_MAPS_SERVER_KEY`, limited to Places API (New) and Geocoding API, with a 60-a-minute limit per customer. When search is off or fails, the app says so and offers the map pin.
+  - Address list (Profile → My addresses, and from the location sheet): make default, edit, delete.
+- **Cart:** one store per cart, kept on the device. The same product with the same options merges into one line (up to 50). Adding from another store asks first and starts a new cart. Note for the store and promo code are kept with the cart.
+- **Checkout, three steps:**
+  1. Delivery or pickup (as the store allows), the address, and now or scheduled (if the store allows it).
+  2. Payment methods from the quote. Those switched off are hidden; unavailable ones show why (wallet too low, too large for pay on delivery). Tip ₦0/100/200/500/other, delivery only.
+  3. Review: the server's lines and price breakdown, promo code, note, then "Place order · total".
+  - Every price comes from `POST /me/cart/quote`. A refused promo code is removed, the customer is told why, and the cart is priced without it.
+  - Placing sends an `Idempotency-Key`; a retry after a network error reuses it, so the order is never made twice.
+  - If the price changed (`quote_changed`), the app shows old and new totals and needs a new go-ahead. An expired quote is priced again: same total → placed at once; different total → shown first.
+- **Card, transfer and USSD payment:** the app opens the gateway's page in an in-app browser (Custom Tabs / Safari view), then checks with the server when the customer comes back, or when they tap "I've paid — check now". A failed payment can be tried again. `wegodeliva.com/payment/return` reopens the app on that order once App Links are published.
+- **Maps keys:** Android reads `GOOGLE_MAPS_ANDROID_KEY` at build time, iOS reads `GOOGLE_MAPS_IOS_KEY` from `ios/Flutter/Secrets.xcconfig` (ignored by git). CI fails if either secret is missing, without printing it. Test APKs are signed with a fixed staging key when `STAGING_KEYSTORE_BASE64` is set; the CI log prints its SHA-1 for the Android key's restrictions.

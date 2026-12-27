@@ -149,8 +149,8 @@ jobs:
         working-directory: mobile
 
   # A staging build of the customer app the owner can install from the run's artifacts
-  # (Phase 3 plan, owner decision 2026-11-24). Signed with the debug key: test builds only,
-  # never uploaded to a store.
+  # (Phase 3 plan, owner decision 2026-11-24). Signed with the staging test key (or the debug
+  # key when that secret is absent): test builds only, never uploaded to a store.
   customer-apk:
     name: Customer app APK (staging)
     needs: [changes, mobile]
@@ -173,8 +173,41 @@ jobs:
       - run: dart pub global activate melos
       - run: melos bootstrap
       - run: melos run generate
+      # The Maps keys live only in GitHub secrets. Fail loudly if one is missing, without ever
+      # printing a value. Dependabot runs get no secrets, so they skip the check.
+      - name: Check the Google Maps key secrets are set
+        if: github.actor != 'dependabot[bot]'
+        env:
+          ANDROID_KEY: ${{ secrets.GOOGLE_MAPS_ANDROID_KEY }}
+          IOS_KEY: ${{ secrets.GOOGLE_MAPS_IOS_KEY }}
+        run: |
+          missing=0
+          [ -n "$ANDROID_KEY" ] || { echo "::error::Secret GOOGLE_MAPS_ANDROID_KEY is missing or empty"; missing=1; }
+          [ -n "$IOS_KEY" ] || { echo "::error::Secret GOOGLE_MAPS_IOS_KEY is missing or empty"; missing=1; }
+          [ "$missing" = 0 ] && echo "Both Google Maps key secrets are set."
+          exit "$missing"
+      # One fixed signing key for test builds, so its SHA-1 can be added to the Android Maps key's
+      # restrictions. Without the secret the debug key is used and maps stay blank.
+      - name: Write the staging signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.STAGING_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.STAGING_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::STAGING_KEYSTORE_BASE64 is not set; signing with the debug key (maps will not load)."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/staging.jks"
+          echo "STAGING_KEYSTORE_PATH=$RUNNER_TEMP/staging.jks" >> "$GITHUB_ENV"
+          # The SHA-1 fingerprint is public; it goes into the Maps key restrictions.
+          keytool -list -v -keystore "$RUNNER_TEMP/staging.jks" -storepass "$KEYSTORE_PASSWORD" \
+            | grep -m1 'SHA1:' | sed 's/^ */Staging signing key /'
       - name: Build the staging APK
         working-directory: mobile/apps/customer
+        env:
+          GOOGLE_MAPS_ANDROID_KEY: ${{ secrets.GOOGLE_MAPS_ANDROID_KEY }}
+          STAGING_KEYSTORE_PASSWORD: ${{ secrets.STAGING_KEYSTORE_PASSWORD }}
+          STAGING_KEY_ALIAS: ${{ secrets.STAGING_KEY_ALIAS }}
         run: flutter build apk --flavor staging -t lib/main_staging.dart --release
       - uses: actions/upload-artifact@v5
         with:

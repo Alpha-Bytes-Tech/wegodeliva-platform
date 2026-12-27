@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:wegodeliva_ui/wegodeliva_ui.dart';
 
+import '../cart/cart_screen.dart';
 import '../catalogue/catalogue_providers.dart';
 import '../catalogue/models.dart';
 import '../catalogue/widgets.dart';
@@ -45,7 +46,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
         child: Scaffold(
           appBar: AppBar(
             title: Text(v.name),
-            actions: [_FavouriteVendorButton(vendor: v)],
+            actions: [
+              _FavouriteVendorButton(vendor: v),
+              const CartButton(),
+            ],
             bottom: TabBar(
               tabs: [
                 Tab(text: l10n.menuTab),

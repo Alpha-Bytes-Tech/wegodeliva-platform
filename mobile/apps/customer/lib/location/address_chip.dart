@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:wegodeliva_ui/wegodeliva_ui.dart';
 
 import '../l10n/generated/app_localizations.dart';
@@ -179,6 +180,20 @@ class _LocationPickerState extends ConsumerState<LocationPicker> {
                           ),
                       ],
                     ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.add_location_alt_outlined),
+              title: Text(l10n.addAddress),
+              onTap: () async {
+                final router = GoRouter.of(context);
+                final navigator = Navigator.of(context);
+                final saved = await router.push<SavedAddress>('/addresses/new');
+                if (saved == null) return;
+                await ref
+                    .read(deliveryLocationProvider.notifier)
+                    .choose(DeliveryLocation.fromAddress(saved));
+                if (navigator.mounted) navigator.pop();
+              },
             ),
           ],
         ),

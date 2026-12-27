@@ -1,5 +1,6 @@
 import 'package:customer_app/app.dart';
 import 'package:customer_app/location/delivery_location.dart';
+import 'package:customer_app/profile/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wegodeliva_auth/wegodeliva_auth.dart';
@@ -158,7 +159,16 @@ void main() {
     await tester.tap(find.text('Chat with support on WhatsApp'));
     expect(h.opened.single.toString(), 'https://wa.me/2348012345678');
 
-    await tester.ensureVisible(find.text('Sign out'));
+    await tester.scrollUntilVisible(
+      find.text('Sign out'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ProfileScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();

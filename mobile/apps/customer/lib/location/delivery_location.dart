@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:wegodeliva_core/wegodeliva_core.dart';
 
+import '../addresses/address_repository.dart';
+
 /// Where the customer is shopping for: a saved address or their current position. Store
 /// lists, delivery fees and quotes use it (spec 09 §9.1 "Welcome / location").
 class DeliveryLocation {
@@ -58,26 +60,61 @@ class SavedAddress {
     required this.lng,
     this.label,
     this.landmark,
+    this.area,
+    this.city,
+    this.zoneName,
+    this.isCampus = false,
+    this.campusBuilding,
+    this.contactName,
+    this.contactPhone,
     this.isDefault = false,
   });
 
-  factory SavedAddress.fromJson(Map<String, Object?> json) => SavedAddress(
-    id: json['id'].toString(),
-    label: json['label'] as String?,
-    line1: json['line1'].toString(),
-    landmark: json['landmark'] as String?,
-    lat: (json['lat'] as num).toDouble(),
-    lng: (json['lng'] as num).toDouble(),
-    isDefault: json['is_default'] == true,
-  );
+  factory SavedAddress.fromJson(Map<String, Object?> json) {
+    final zone = json['zone'] is Map
+        ? Map<String, Object?>.from(json['zone'] as Map)
+        : const <String, Object?>{};
+    return SavedAddress(
+      id: json['id'].toString(),
+      label: json['label'] as String?,
+      line1: json['line1'].toString(),
+      landmark: json['landmark'] as String?,
+      area: json['area'] as String?,
+      city: json['city'] as String?,
+      zoneName: zone['name'] as String?,
+      isCampus: zone['is_campus'] == true,
+      campusBuilding: json['campus_building'] as String?,
+      contactName: json['contact_name'] as String?,
+      contactPhone: json['contact_phone'] as String?,
+      lat: (json['lat'] as num).toDouble(),
+      lng: (json['lng'] as num).toDouble(),
+      isDefault: json['is_default'] == true,
+    );
+  }
 
   final String id;
   final String? label;
   final String line1;
   final String? landmark;
+  final String? area;
+
+  /// Worked out by the server from the pin; null outside every launch city.
+  final String? city;
+  final String? zoneName;
+  final bool isCampus;
+  final String? campusBuilding;
+  final String? contactName;
+  final String? contactPhone;
   final double lat;
   final double lng;
   final bool isDefault;
+
+  /// One line for lists: building or street, then the landmark.
+  String get summary => [
+    if (campusBuilding != null && campusBuilding!.isNotEmpty) campusBuilding!,
+    line1,
+    if (landmark != null && landmark!.isNotEmpty) landmark!,
+  ].join(' · ');
 }
 
 /// The phone's position, or null when location is off or permission is refused.
@@ -111,12 +148,9 @@ final locationServiceProvider = Provider<LocationService>(
   (ref) => DeviceLocationService(),
 );
 
-final savedAddressesProvider = FutureProvider<List<SavedAddress>>((ref) async {
-  final data = await ref.watch(apiClientProvider).send('GET', '/me/addresses');
-  return (data is List ? data : const [])
-      .map((e) => SavedAddress.fromJson(Map<String, Object?>.from(e as Map)))
-      .toList();
-});
+final savedAddressesProvider = FutureProvider<List<SavedAddress>>(
+  (ref) => ref.watch(addressRepositoryProvider).list(),
+);
 
 /// The chosen location, remembered between launches. Starts from the remembered one, else
 /// the default saved address.

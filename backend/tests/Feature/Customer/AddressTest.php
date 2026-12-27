@@ -68,6 +68,8 @@ it('updates and deletes own addresses only; others answer 404', function () {
     $this->withToken($token)->patchJson("/api/v1/me/addresses/{$uuid}", ['lat' => 9.0765, 'lng' => 7.3986])
         ->assertOk()
         ->assertJsonPath('data.city', null);
+    // A landmark can be changed but not removed.
+    expectApiError($this->withToken($token)->patchJson("/api/v1/me/addresses/{$uuid}", ['landmark' => null]), 400, 'validation_failed');
     $this->withToken($token)->deleteJson("/api/v1/me/addresses/{$uuid}")->assertNoContent();
     expect(Address::query()->count())->toBe(0)->and(Address::withTrashed()->count())->toBe(1);
 });
@@ -77,7 +79,8 @@ it('validates addresses and caps how many a customer keeps', function () {
     $token = tokenFor($user, ClientApp::Customer);
 
     $error = expectApiError($this->withToken($token)->postJson('/api/v1/me/addresses', ['lat' => 100]), 400, 'validation_failed');
-    expect($error['fields'])->toHaveKeys(['line1', 'lat', 'lng']);
+    expect($error['fields'])->toHaveKeys(['line1', 'landmark', 'lat', 'lng']);
+    expectApiError($this->withToken($token)->postJson('/api/v1/me/addresses', addressPayload(['landmark' => ''])), 400, 'validation_failed');
     expectApiError($this->withToken($token)->postJson('/api/v1/me/addresses', addressPayload(['contact_phone' => '12345'])), 400, 'validation_failed');
 
     config(['wegodeliva.catalogue.max_addresses' => 1]);
