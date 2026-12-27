@@ -1,8 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wegodeliva_auth/wegodeliva_auth.dart';
 
+import 'account/account_repository.dart';
+import 'account/inbox_screen.dart';
+import 'account/profile_screens.dart';
+import 'account/referrals_screen.dart';
+import 'account/support_screens.dart';
 import 'addresses/address_form_screen.dart';
 import 'addresses/addresses_screen.dart';
 import 'cart/cart_screen.dart';
@@ -18,11 +22,11 @@ import 'discover/search_screen.dart';
 import 'discover/store_screen.dart';
 import 'discover/vendor_type_screen.dart';
 import 'home/home_screen.dart';
-import 'l10n/generated/app_localizations.dart';
 import 'profile/page_screen.dart';
 import 'profile/profile_screen.dart';
 import 'shell/app_shell.dart';
-import 'shell/tab_placeholders.dart';
+import 'wallet/topup_screen.dart';
+import 'wallet/wallet_screen.dart';
 
 /// Customer app routes (Phase 3 plan, 3.2). Tabs live in a shell with one stack each. Links
 /// on wegodeliva.com open the same paths (Android App Links, iOS Universal Links):
@@ -72,14 +76,7 @@ final routerProvider = Provider<GoRouter>(
           routes: [
             GoRoute(
               path: CustomerRoutes.wallet,
-              builder: (context, _) {
-                final l10n = AppLocalizations.of(context);
-                return TabPlaceholder(
-                  title: l10n.tabWallet,
-                  icon: Icons.account_balance_wallet_outlined,
-                  message: l10n.walletComingMessage,
-                );
-              },
+              builder: (_, _) => const WalletScreen(),
             ),
           ],
         ),
@@ -144,6 +141,8 @@ final routerProvider = Provider<GoRouter>(
         path: '/payment/return',
         redirect: (_, _) {
           ref.read(closePaymentBrowserProvider)().ignore();
+          final topUp = ref.read(pendingTopUpProvider);
+          if (topUp != null) return '/topup/$topUp?returned=1';
           final code = ref.read(pendingPaymentProvider);
           return code == null ? AuthRoutes.home : '/pay/$code?returned=1';
         },
@@ -165,6 +164,61 @@ final routerProvider = Provider<GoRouter>(
         path: AddressRoutes.edit,
         builder: (_, state) =>
             AddressFormScreen(existing: state.extra as SavedAddress?),
+      ),
+      GoRoute(path: WalletRoutes.topUp, builder: (_, _) => const TopUpScreen()),
+      GoRoute(
+        path: '/topup/:reference',
+        builder: (_, state) => TopUpStatusScreen(
+          reference: state.pathParameters['reference']!,
+          payment: state.extra is TopUpPayment
+              ? state.extra! as TopUpPayment
+              : null,
+          returned: state.uri.queryParameters['returned'] == '1',
+        ),
+      ),
+      GoRoute(
+        path: AccountRoutes.edit,
+        builder: (_, _) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: AccountRoutes.password,
+        builder: (_, _) => const PasswordScreen(),
+      ),
+      GoRoute(
+        path: AccountRoutes.delete,
+        builder: (_, _) => const DeleteAccountScreen(),
+      ),
+      GoRoute(
+        path: AccountRoutes.referrals,
+        builder: (_, _) => const ReferralsScreen(),
+      ),
+      GoRoute(
+        path: AccountRoutes.inbox,
+        builder: (_, _) => const InboxScreen(),
+      ),
+      GoRoute(
+        path: SupportRoutes.home,
+        builder: (_, _) => const SupportScreen(),
+        routes: [
+          GoRoute(
+            path: 'report',
+            builder: (_, state) => ReportProblemScreen(
+              orderCode: state.uri.queryParameters['order'],
+              category: state.uri.queryParameters['category'],
+            ),
+          ),
+          GoRoute(
+            path: 'tickets',
+            builder: (_, _) => const TicketsScreen(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (_, state) =>
+                    TicketScreen(id: state.pathParameters['id']!),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: '/o/:code',

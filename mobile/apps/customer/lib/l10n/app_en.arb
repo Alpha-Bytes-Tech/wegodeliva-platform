@@ -15,9 +15,6 @@
   "tabOrders": "Orders",
   "tabWallet": "Wallet",
   "tabProfile": "Profile",
-  "comingSoon": "Coming soon",
-  "walletComingMessage": "Your wallet balance and top-ups will show here.",
-  "linkComingMessage": "This link opens in an upcoming version of the app.",
   "chooseLocation": "Choose your location",
   "deliveringToLabel": "Delivering to",
   "deliveringTo": "Delivering to {place}. Tap to change.",
@@ -573,5 +570,248 @@
       }
     }
   },
-  "showMore": "Show more"
+  "showMore": "Show more",
+  "walletBalance": "Balance",
+  "walletFailed": "Couldn't load your wallet.",
+  "walletTier": "Tier {tier}",
+  "@walletTier": {
+    "placeholders": {
+      "tier": {
+        "type": "int"
+      }
+    }
+  },
+  "walletDailyLimit": "Top-ups up to {amount} a day",
+  "@walletDailyLimit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "walletMaxBalance": "Balance up to {amount}",
+  "@walletMaxBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCanAddToday": "You can add up to {amount} today.",
+  "@walletCanAddToday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "walletRaiseLimitsSoon": "Higher limits with BVN or NIN verification are coming soon.",
+  "walletNoHistory": "No wallet activity yet.",
+  "topUp": "Top up",
+  "topUpAmount": "Top up {amount}",
+  "@topUpAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "topUpAmountLabel": "Amount",
+  "topUpTooSmall": "The smallest top-up is {amount}.",
+  "@topUpTooSmall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "topUpTooLarge": "You can add up to {amount} right now.",
+  "@topUpTooLarge": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "topUpDoneTitle": "Money added to your wallet",
+  "done": "Done",
+  "filterAll": "All",
+  "filterMoneyIn": "Money in",
+  "filterMoneyOut": "Money out",
+  "referTitle": "Refer and earn",
+  "referHeadline": "Invite friends to WeGoDeliva. When they make their first order, you get {percent}% of it in your wallet, up to {max}.",
+  "@referHeadline": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "yourCode": "Your code",
+  "copyCode": "Copy code",
+  "copied": "Copied",
+  "shareLink": "Share your link",
+  "referShareText": "Join me on WeGoDeliva for food, groceries and more. Sign up with my code {code}: {url}",
+  "@referShareText": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "howItWorks": "How it works",
+  "referStep1": "1. Share your link or code.",
+  "referStep2": "2. Your friend signs up with it.",
+  "referStep3": "3. When their first order is delivered, you get {percent}% of it, up to {max}.",
+  "@referStep3": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "referEarned": "Earned so far: {amount}",
+  "@referEarned": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "noReferralsYet": "No one has joined with your code yet.",
+  "someone": "A friend",
+  "referralPending": "Waiting for first order",
+  "referralRewarded": "Reward paid",
+  "referralExpired": "No reward",
+  "inboxTitle": "Notifications",
+  "inboxEmpty": "No notifications yet",
+  "markAllRead": "Mark all read",
+  "unread": "Unread",
+  "unreadCount": "{count, plural, =1{1 unread} other{{count} unread}}",
+  "@unreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "supportTitle": "Help and support",
+  "emailSupport": "Email us",
+  "faqTitle": "Frequently asked questions",
+  "myTickets": "My reports",
+  "noTickets": "You haven't reported any problems.",
+  "aboutOrder": "About order {code}",
+  "@aboutOrder": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryLabel": "What is it about?",
+  "categoryOrder": "An order",
+  "categoryPayment": "A payment",
+  "categoryDelivery": "A delivery",
+  "categoryBooking": "A booking",
+  "categoryParcel": "A parcel",
+  "categoryAccount": "My account",
+  "categoryWallet": "My wallet",
+  "categoryOther": "Something else",
+  "addPhoto": "Add photo",
+  "photoNumber": "Photo {number}",
+  "@photoNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "removePhoto": "Remove photo {number}",
+  "@removePhoto": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "photoCount": "{count, plural, =1{1 photo attached} other{{count} photos attached}}",
+  "@photoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketTitle": "Your report",
+  "ticketOpen": "Open",
+  "ticketInProgress": "Being looked at",
+  "ticketResolved": "Resolved",
+  "supportReply": "Our reply",
+  "editProfile": "Edit profile",
+  "changePhoto": "Change photo",
+  "removePhotoAction": "Remove photo",
+  "nameLabel": "Name",
+  "phoneLabel": "Phone number",
+  "emailLabel": "Email",
+  "emailPending": "{email} (changing to {pending}: check that inbox for the code)",
+  "@emailPending": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "pending": {
+        "type": "String"
+      }
+    }
+  },
+  "change": "Change",
+  "currentPassword": "Current password",
+  "passwordNeededForPhone": "Needed to change your phone number.",
+  "save": "Save",
+  "profileSaved": "Profile saved",
+  "changeEmail": "Change email",
+  "newEmailLabel": "New email",
+  "codeSentTo": "We sent a code to {email}.",
+  "@codeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "codeLabel": "Code",
+  "sendCode": "Send code",
+  "confirm": "Confirm",
+  "emailChanged": "Email changed",
+  "changePassword": "Change password",
+  "setPassword": "Set a password",
+  "setPasswordHelp": "You sign in with a code or Google/Apple. Set a password to sign in with it too.",
+  "newPassword": "New password",
+  "confirmPassword": "Confirm new password",
+  "passwordRules": "At least 8 characters, with letters and numbers.",
+  "passwordsDontMatch": "The passwords don't match.",
+  "passwordSaved": "Password saved",
+  "deleteAccount": "Delete account",
+  "deleteAccountWarning": "Deleting your account can't be undone.",
+  "deleteAccountPoints": "• Your profile, addresses and saved items are removed.\n• You can't delete it while you have an order in progress or money in your wallet.\n• Records we must keep by law (like payments) are kept without your details.",
+  "deleteBlockedTitle": "You can't delete your account yet:",
+  "deleteBlockedOrders": "You have an order in progress. Wait until it's finished.",
+  "deleteBlockedWallet": "You have money in your wallet. Spend it first, or contact support.",
+  "deleteBlockedOther": "Your account has open work. Contact support.",
+  "deleteReasonLabel": "Why are you leaving? (optional)",
+  "deleteCodeSent": "We sent a code to your email. Enter it to delete your account.",
+  "deleteForever": "Delete my account",
+  "confirmPhoneTitle": "Confirm your phone number",
+  "confirmPhoneShort": "Riders and stores use it to reach you.",
+  "confirmPhoneMessage": "Please enter your phone number again so riders and stores can reach you.",
+  "later": "Later"
 }

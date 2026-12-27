@@ -27,10 +27,18 @@ class WalletController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $perPage = $request->validate(['per_page' => ['nullable', 'integer', 'min:1', 'max:50']])['per_page'] ?? 25;
+        $validated = $request->validate([
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+            // "Money in" / "money out" filter on the wallet screen (spec 09 §9.7).
+            'direction' => ['nullable', 'in:credit,debit'],
+        ]);
+        $direction = $validated['direction'] ?? null;
 
         return WalletTransactionResource::collection(
-            $this->ledger->wallet($user)->transactions()->orderByDesc('id')->cursorPaginate((int) $perPage)
+            $this->ledger->wallet($user)->transactions()
+                ->when($direction !== null, fn ($q) => $q->where('direction', $direction))
+                ->orderByDesc('id')
+                ->cursorPaginate((int) ($validated['per_page'] ?? 25))
         );
     }
 }

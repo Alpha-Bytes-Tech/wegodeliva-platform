@@ -45,6 +45,22 @@ it('shows customers their wallet, limits and history, newest first', function ()
         ->assertJsonCount(1, 'data');
 });
 
+it('filters wallet history by money in or money out', function () {
+    $customer = makeUser();
+    $this->wallets->credit($customer, 1_000_000, WalletKind::TopUp, 't1');
+    $this->wallets->debit($customer, 250_000, WalletKind::OrderPayment, 'o1');
+    $this->wallets->credit($customer, 50_000, WalletKind::Refund, 'r1');
+    $token = tokenFor($customer, ClientApp::Customer);
+
+    $in = $this->withToken($token)->getJson('/api/v1/me/wallet/transactions?direction=credit')->assertOk()->json('data');
+    expect(array_column($in, 'direction'))->toBe(['credit', 'credit']);
+
+    $this->withToken($token)->getJson('/api/v1/me/wallet/transactions?direction=debit')
+        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.kind', 'order_payment');
+
+    expectApiError($this->withToken($token)->getJson('/api/v1/me/wallet/transactions?direction=sideways'), 400, 'validation_failed');
+});
+
 it('limits the top-up allowance by the room left under the cap, with no cap at tier 3', function () {
     $customer = makeUser();
     $this->wallets->adjust($customer, $this->admin, 29_500_000, 'Test', 'a1');

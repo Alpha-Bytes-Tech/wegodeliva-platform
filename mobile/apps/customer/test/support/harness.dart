@@ -1,3 +1,5 @@
+import 'package:customer_app/account/account_repository.dart';
+import 'package:customer_app/account/referrals_screen.dart';
 import 'package:customer_app/addresses/address_repository.dart';
 import 'package:customer_app/addresses/pin_map.dart';
 import 'package:customer_app/app.dart';
@@ -17,6 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wegodeliva_core/wegodeliva_core.dart';
 
 import 'fake_catalogue.dart';
+import 'fake_account.dart';
 import 'fake_checkout.dart';
 import 'fake_orders.dart';
 
@@ -96,8 +99,27 @@ AppSettings settings({String minVersion = '1.0.0', String latest = '1.0.0'}) =>
         'latest_version': latest,
         'store_urls': {'android': 'https://play.example/wgd'},
       },
-      'support': {'whatsapp': '+234 801 234 5678'},
+      'features': {'referrals': true, 'wallet_topups': true},
+      'payment_methods': {
+        'paystack': true,
+        'flutterwave': true,
+        'wallet': true,
+        'pay_on_delivery': true,
+      },
+      'support': {
+        'whatsapp': '+234 801 234 5678',
+        'email': 'help@wegodeliva.com',
+      },
+      'support_categories': [
+        'order',
+        'payment',
+        'delivery',
+        'account',
+        'wallet',
+        'other',
+      ],
       'pages': [
+        {'slug': 'faq', 'title': 'FAQ'},
         {'slug': 'terms', 'title': 'Terms of use'},
       ],
     });
@@ -113,6 +135,7 @@ class Harness {
        addresses = FakeAddressRepository(addresses),
        checkout = FakeCheckoutRepository(),
        orders = FakeOrdersRepository(),
+       account = FakeAccountRepository(),
        live = FakeLiveSource(),
        storage = InMemoryTokenStorage(token),
        store = InMemoryKeyValueStore(),
@@ -147,6 +170,16 @@ class Harness {
         ),
         catalogueRepositoryProvider.overrideWithValue(this.catalogue),
         ordersRepositoryProvider.overrideWithValue(orders),
+        accountRepositoryProvider.overrideWithValue(account),
+        photoPickerProvider.overrideWithValue(({bool camera = false}) async {
+          return pickedPhotos.isEmpty ? null : pickedPhotos.removeAt(0);
+        }),
+        photoUploaderProvider.overrideWithValue((kind, photo) async {
+          final slot = await account.uploadSlot(kind, photo.contentType);
+          uploaded.add(slot.path);
+          return slot.path;
+        }),
+        shareTextProvider.overrideWithValue((text) async => shared.add(text)),
         orderLiveSourceProvider.overrideWithValue(live),
         orderPollIntervalProvider.overrideWithValue(
           const Duration(seconds: 30),
@@ -169,6 +202,10 @@ class Harness {
   final FakeAddressRepository addresses;
   final FakeCheckoutRepository checkout;
   final FakeOrdersRepository orders;
+  final FakeAccountRepository account;
+  final List<PickedPhoto> pickedPhotos = [];
+  final List<String> uploaded = [];
+  final List<String> shared = [];
   final FakeLiveSource live;
   final List<Uri> browsed = [];
   final List<int> addedToCart = [];

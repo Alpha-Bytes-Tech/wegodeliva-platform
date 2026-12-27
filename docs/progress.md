@@ -63,6 +63,8 @@ Last updated: 2026-12-27
 
 - 2026-12-27 — **Milestone 3.5, orders and tracking** (customer app + API): Orders tab (active, past, bookings); order details with status, estimated time, handover code, store and drop-off map, rider, price breakdown and history; pay now, cancel, order again, report a problem; rating store, rider and items. Live status over Supabase Realtime with Laravel-minted, order-scoped tokens and queued broadcasts after commit, falling back to polling every 30 s and refresh on resume.
 
+- 2026-12-27 — **Milestone 3.6, wallet, referrals, profile, inbox and support** (customer app + a wallet history filter in the API): Wallet tab with tier limits, history filters and gateway top-up; refer and earn with share; notifications inbox; edit profile (photo, name, phone, email), set/change password, delete account with blockers and email code, phone re-confirmation (ADR 0012); help and support with WhatsApp, email, FAQ, problem reports with photos and my reports; Markdown help/legal pages; Home "order again" strip.
+
 ## In progress
 
 - Owner: turn on the scheduler in Laravel Cloud (needed from 2.4 for scheduled orders; from 2.5 for payment timeouts and reconciliation; from 2.6 for store timeouts and order alerts; from 2.9b for booking timeouts, reminders and auto-confirmation).
@@ -79,8 +81,7 @@ Last updated: 2026-12-27
 1. Before launch: turn off scale-to-zero on Laravel Cloud.
 2. Before launch: publish `assetlinks.json` and `apple-app-site-association` on wegodeliva.com for App Links / Universal Links.
 3. Phase 1 leftovers: admin TOTP; iOS flavour schemes + privacy manifest + Sign in with Apple capability (needs a Mac); FCM wiring once Firebase access is granted; OpenAPI generation for the API; `X-App-Version` / 426 check; move CI and code to Flutter 3.48 (`material.dart` deprecation) in its own PR.
-4. Phase 3 note: the apps must show the phone re-confirmation screen when `phone_confirmation_required` is true and offer "set a password" after first verification (ADR 0012).
-5. Phase 3 — next milestone 3.6, wallet, referrals, profile, inbox and support (with the Home "order again" strip).
+4. Phase 3 — next milestone 3.7, parcels and services. The customer app now covers ADR 0012's phone re-confirmation and "set a password"; the vendor and rider apps still need them in Phases 4 and 5.
 
 ## Blockers / owner actions
 

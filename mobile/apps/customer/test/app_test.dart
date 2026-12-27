@@ -75,7 +75,7 @@ void main() {
       await openTab('Orders');
       expect(find.text('No orders on the way'), findsOneWidget);
       await openTab('Wallet');
-      expect(find.text('Coming soon'), findsOneWidget);
+      expect(find.text('₦7,500.00'), findsOneWidget);
     },
   );
 
@@ -133,9 +133,7 @@ void main() {
     );
   });
 
-  testWidgets('profile: dark mode, support, legal pages and sign out', (
-    tester,
-  ) async {
+  testWidgets('profile: dark mode, update notice and sign out', (tester) async {
     final h = Harness(
       token: '1|token',
       appSettings: settings(latest: '1.1.0'),
@@ -151,7 +149,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ada@example.com'), findsOneWidget);
-    expect(find.text('A new version is available'), findsOneWidget);
+    final list = find
+        .descendant(
+          of: find.byType(ProfileScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+
+    await tester.scrollUntilVisible(find.text('Dark'), 200, scrollable: list);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(
@@ -160,18 +166,15 @@ void main() {
     );
     expect(h.store.values['theme_mode'], 'dark');
 
-    await tester.tap(find.text('Chat with support on WhatsApp'));
-    expect(h.opened.single.toString(), 'https://wa.me/2348012345678');
-
+    await tester.scrollUntilVisible(
+      find.text('A new version is available'),
+      200,
+      scrollable: list,
+    );
     await tester.scrollUntilVisible(
       find.text('Sign out'),
       200,
-      scrollable: find
-          .descendant(
-            of: find.byType(ProfileScreen),
-            matching: find.byType(Scrollable),
-          )
-          .first,
+      scrollable: list,
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign out'));

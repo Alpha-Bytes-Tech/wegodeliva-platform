@@ -72,5 +72,9 @@
 	<string>WeGoDeliva uses your location to show stores near you and to set your delivery address.</string>
 	<key>FlutterDeepLinkingEnabled</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a profile photo or add photos to a problem report.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a profile photo or a photo for a problem report.</string>
 </dict>
 </plist>

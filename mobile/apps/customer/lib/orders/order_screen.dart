@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:wegodeliva_core/wegodeliva_core.dart';
 import 'package:wegodeliva_ui/wegodeliva_ui.dart';
 
+import '../account/support_screens.dart';
 import '../cart/cart.dart';
 import '../catalogue/catalogue_repository.dart';
 import '../catalogue/models.dart';
@@ -181,7 +182,8 @@ class _OrderDetails extends ConsumerWidget {
                   child: Text(l10n.cancelOrder),
                 ),
               TextButton(
-                onPressed: () => _report(context, ref),
+                onPressed: () =>
+                    context.push(SupportRoutes.report(orderCode: order.code)),
                 child: Text(l10n.reportProblem),
               ),
             ],
@@ -207,19 +209,6 @@ class _OrderDetails extends ConsumerWidget {
       // The store may have accepted it meanwhile: show the server's reason and the latest state.
       messenger.showSnackBar(SnackBar(content: Text(e.error.message)));
       await ref.read(orderProvider(order.code).notifier).refresh();
-    }
-  }
-
-  Future<void> _report(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final sent = await showDialog<bool>(
-      context: context,
-      builder: (context) => _ReportDialog(code: order.code),
-    );
-    if (sent == true && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.problemReported)));
     }
   }
 }
@@ -541,81 +530,6 @@ class _Timeline extends StatelessWidget {
               '${loc.formatShortMonthDay(t.at)}, ${loc.formatTimeOfDay(TimeOfDay.fromDateTime(t.at))}',
             ),
           ),
-      ],
-    );
-  }
-}
-
-class _ReportDialog extends ConsumerStatefulWidget {
-  const _ReportDialog({required this.code});
-
-  final String code;
-
-  @override
-  ConsumerState<_ReportDialog> createState() => _ReportDialogState();
-}
-
-class _ReportDialogState extends ConsumerState<_ReportDialog> {
-  final _text = TextEditingController();
-  bool _sending = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  Future<void> _send() async {
-    final l10n = AppLocalizations.of(context);
-    final message = _text.text.trim();
-    if (message.length < 10) {
-      setState(() => _error = l10n.problemTooShort);
-      return;
-    }
-    setState(() {
-      _sending = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(ordersRepositoryProvider)
-          .reportProblem(widget.code, message);
-      if (mounted) Navigator.of(context).pop(true);
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _sending = false;
-        _error = e.code == 'network_error'
-            ? l10n.networkError
-            : e.error.message;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.reportProblem),
-      content: TextField(
-        controller: _text,
-        autofocus: true,
-        minLines: 3,
-        maxLines: 6,
-        maxLength: 2000,
-        textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(
-          labelText: l10n.problemLabel,
-          errorText: _error,
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _sending ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        TextButton(onPressed: _sending ? null : _send, child: Text(l10n.send)),
       ],
     );
   }
