@@ -92,6 +92,8 @@ Last updated: 2026-12-27
 
 - 2026-12-28 — **Card payment checked on a phone** (order SE6R3AWS, Paystack test card): the server verified reference, amount and currency with Paystack and placed the order. Two gaps found: the return link landed on wegodeliva.com (no App Links file yet), and no webhook arrived (none set in the dashboard). Added `/payment/return` on the API: a page whose button (automatic on Android) opens the app via `wegodeliva://app/payment/return`, pinned to `PAYMENT_RETURN_APP_PACKAGE` on Android. The customer app now uses `singleTask`, so a link brings back the running app and closes the payment browser instead of starting a second copy.
 
+- 2026-12-29 — **Parcel and wallet checked on a phone.** Wallet top-up, paying from the wallet and an automatic refund all reconciled to the kobo (balance = sum of entries). The parcel (2QV4FU2H) exposed a bug: a new address's map pin starts at the current delivery address, and typing a street does not move it, so "Tunde Bello Street" was saved with the Work address's pin and the parcel was priced as 0 km. Fixed: a new address saves only once its pin is placed (search, move the map, or use my location); parcel stops closer than 100 m to the one before are refused by the app and the API (`PARCELS_MIN_STOP_DISTANCE_M`, owner decision 2026-12-29).
+
 ## Next
 
 1. Before launch: turn off scale-to-zero on Laravel Cloud.

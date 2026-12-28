@@ -55,6 +55,12 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
   /// Once the customer types line 1 or the area, pin moves stop overwriting them.
   late bool _line1Edited = widget.existing != null;
   late bool _areaEdited = widget.existing != null;
+
+  /// A new address's pin starts where the customer last delivered (or where they are), not at
+  /// the place they are typing; it counts as placed once they search, move the map or use
+  /// their location. Without this a typed street kept another address's pin (found testing a
+  /// parcel: priced as 0 km, and a rider would go to the wrong place).
+  late bool _pinPlaced = widget.existing != null;
   Timer? _debounce;
   int _lookup = 0;
 
@@ -110,6 +116,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     }
     _lat = lat;
     _lng = lng;
+    _placed();
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), _lookUp);
   }
@@ -153,7 +160,16 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       _line1.text = point.name!;
       _line1Edited = true;
     }
+    _placed();
     _moveTo(point.lat, point.lng);
+  }
+
+  void _placed() {
+    if (_pinPlaced) return;
+    setState(() {
+      _pinPlaced = true;
+      if (_error == AppLocalizations.of(context).placePinFirst) _error = null;
+    });
   }
 
   Future<void> _useMyLocation() async {
@@ -169,12 +185,17 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       );
       return;
     }
+    _placed();
     _moveTo(here.lat, here.lng);
   }
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     if (!_form.currentState!.validate()) return;
+    if (!_pinPlaced) {
+      setState(() => _error = l10n.placePinFirst);
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;

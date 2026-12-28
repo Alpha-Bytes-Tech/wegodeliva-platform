@@ -247,6 +247,27 @@ it('validates stops, and honours the parcel feature flags', function () {
     expectApiError(parcelQuote(parcelBody()), 403, 'parcels_disabled');
 });
 
+it('refuses a stop in the same place as the one before it', function () {
+    // The owner's test: a new drop-off address kept the pickup's map pin, priced as 0 km.
+    $same = expectApiError(parcelQuote(parcelBody(lats: [6.509150, 6.5091501])), 400, 'validation_failed')['fields'];
+    expect($same)->toHaveKey('stops.1')
+        ->and($same['stops.1'][0])->toContain('same place as the pickup');
+    expect(expectApiError(parcelAs($this->customer)->postJson('/api/v1/me/parcels/options', parcelBody(lats: [6.52, 6.52])), 400, 'validation_failed')['fields'])
+        ->toHaveKey('stops.1');
+
+    // About 89 m apart is the same place; about 111 m is not.
+    expectApiError(parcelQuote(parcelBody(lats: [6.5200, 6.5208])), 400, 'validation_failed');
+    parcelQuote(parcelBody(lats: [6.5200, 6.5210]))->assertCreated();
+
+    // Only consecutive stops count: a later drop-off back at the pickup is a real route.
+    $later = expectApiError(parcelQuote(parcelBody(lats: [6.52, 6.53, 6.53])), 400, 'validation_failed')['fields'];
+    expect($later)->toHaveKey('stops.2')->not->toHaveKey('stops.1');
+    parcelQuote(parcelBody(lats: [6.52, 6.53, 6.52]))->assertCreated();
+
+    config(['wegodeliva.parcels.min_stop_distance_m' => 0]);
+    parcelQuote(parcelBody(lats: [6.52, 6.52]))->assertCreated();
+});
+
 it('places a parcel order with its stops and a code for every drop-off when the type needs it', function () {
     $order = parcelOrder(['weight_g' => 1200, 'payer' => 'recipient'], [6.520, 6.530, 6.540]);
 

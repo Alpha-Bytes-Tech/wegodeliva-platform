@@ -103,6 +103,9 @@ class _NewParcelScreenState extends ConsumerState<NewParcelScreen> {
         if (_stops.any((s) => !s.$2.isComplete)) {
           return setState(() => _showMissing = true);
         }
+        if (sameSpotStop([for (final (_, s) in _stops) s]) != null) {
+          return setState(() => _error = l10n.parcelSameSpot);
+        }
       case 2:
         await _loadOptions();
         return;
@@ -363,7 +366,10 @@ class _NewParcelScreenState extends ConsumerState<NewParcelScreen> {
             nameLabel: i == 0 ? l10n.senderName : l10n.recipientName,
             stop: stop,
             showMissing: _showMissing,
-            onChanged: (s) => setState(() => _stops[i] = (key, s)),
+            onChanged: (s) => setState(() {
+              _stops[i] = (key, s);
+              _error = null;
+            }),
             onRemove: i >= 2 ? () => setState(() => _stops.removeAt(i)) : null,
           ),
         if (multi && _stops.length < maxStops)

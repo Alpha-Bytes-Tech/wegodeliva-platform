@@ -1147,5 +1147,13 @@
   "pushView": "View",
   "@pushView": {
     "description": "Action on the banner shown when a notification arrives while the app is open."
+  },
+  "placePinFirst": "Put the pin on this address first: search for it, move the map, or use your location.",
+  "@placePinFirst": {
+    "description": "Shown when saving a new address whose map pin was never placed."
+  },
+  "parcelSameSpot": "This drop-off is in the same place as the stop before it. Check the map pin of each address.",
+  "@parcelSameSpot": {
+    "description": "Parcel form: two consecutive stops are within 100 m of each other."
   }
 }

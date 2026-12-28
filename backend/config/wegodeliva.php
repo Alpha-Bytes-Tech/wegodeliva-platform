@@ -142,6 +142,8 @@ return [
         'multi_stop' => (bool) env('PARCELS_MULTI_STOP', true),
         // Pickup plus drop-offs.
         'max_stops' => (int) env('PARCELS_MAX_STOPS', 5),
+        // Consecutive stops closer than this are the same place: almost always a wrong map pin.
+        'min_stop_distance_m' => (int) env('PARCELS_MIN_STOP_DISTANCE_M', 100),
     ],
 
     // In-app chat (spec 03 "Chat", spec 13 "Services and chat").
