@@ -7,6 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Enums\RoleName;
 use App\Enums\VatTreatment;
 use App\Enums\WalletKind;
+use App\Models\Fee;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Vendor;
@@ -312,4 +313,44 @@ it('refuses the approval when the priced stock has run out, keeping the order fo
         ->status->toBe(OrderStatus::AwaitingPayment)
         ->payment_method->toBeNull()
         ->and($this->antibiotic->fresh()->stock_qty)->toBe(1);
+});
+
+it('refuses customers who must verify first, an unknown store, and prices over the order limit', function () {
+    expectApiError(rxSubmit(['vendor_id' => '00000000-0000-0000-0000-000000000000'], 'rx-x'), 422, 'vendor_unavailable');
+
+    $this->customer->forceFill(['email_verified_at' => null])->save();
+    expectApiError(rxSubmit([], 'rx-y'), 403, 'email_not_verified');
+    $this->customer->forceFill(['email_verified_at' => now(), 'phone_confirmation_required' => true])->save();
+    expectApiError(rxSubmit([], 'rx-z'), 403, 'phone_confirmation_required');
+
+    $this->customer->forceFill(['phone_confirmation_required' => false])->save();
+    $code = rxSubmit()->json('data.code');
+    config(['wegodeliva.orders.max_subtotal_kobo' => 100000]);
+    expectApiError(rxPrice($code), 422, 'above_maximum_order');
+    expect(Order::query()->sole()->status)->toBe(OrderStatus::AwaitingReview);
+
+    config(['wegodeliva.orders.max_subtotal_kobo' => null]);
+    rxPrice($code)->assertOk();
+    $this->customer->forceFill(['phone_confirmation_required' => true])->save();
+    expectApiError(rxCustomer('POST', "/api/v1/me/orders/{$code}/approve-price", ['payment_method' => 'pay_on_delivery']), 403, 'phone_confirmation_required');
+    $this->customer->forceFill(['phone_confirmation_required' => false])->save();
+    app(WalletLedger::class)->adjust($this->customer, $this->customer, -100, 'Debt', 'rx-debt');
+    expectApiError(rxCustomer('POST', "/api/v1/me/orders/{$code}/approve-price", ['payment_method' => 'pay_on_delivery']), 422, 'wallet_negative');
+});
+
+it('adds the store’s fees to the price, and leaves untracked stock alone on approval', function () {
+    $fee = Fee::query()->create(['name' => 'Packaging', 'type' => 'fixed', 'value' => 10000, 'beneficiary' => 'vendor']);
+    $this->pharmacy->fees()->attach($fee->id);
+    $code = rxSubmit()->json('data.code');
+
+    rxStaff('POST', $code, 'price', ['items' => [
+        ['product_id' => $this->plaster->uuid, 'quantity' => 2, 'unit_price_kobo' => 50000],
+    ]])->assertOk();
+    $order = Order::query()->sole();
+    expect($order->fees()->sole()->amount_kobo)->toBe(10000)
+        ->and($order->total_kobo)->toBe(100000 + 10000 + 50000);
+
+    rxCustomer('POST', "/api/v1/me/orders/{$code}/approve-price", ['payment_method' => 'pay_on_delivery'])->assertOk()
+        ->assertJsonPath('data.status', 'placed');
+    expect($this->plaster->fresh()->stock_qty)->toBeNull();
 });

@@ -119,7 +119,7 @@ final class Prescriptions
 
                 return $order;
             });
-        } catch (UniqueConstraintViolationException $e) {
+        } catch (UniqueConstraintViolationException $e) { // @codeCoverageIgnore
             // @codeCoverageIgnoreStart
             // Only two truly parallel requests with one key can get here.
             return [Order::query()->where('customer_id', $customer->id)->where('idempotency_key', $key)->first() ?? throw $e, false];
