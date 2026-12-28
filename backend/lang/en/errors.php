@@ -99,5 +99,6 @@ return [
     'review_window_closed' => 'It is too late to rate this order.',
     'already_reviewed' => 'You have already rated this.',
     'document_status_conflict' => 'This document has already been reviewed.',
+    'demo_not_seeded' => 'Run demo:seed first.',
     'account_exists' => 'An account with this email already exists. Sign in with your email to link it.',
 ];
