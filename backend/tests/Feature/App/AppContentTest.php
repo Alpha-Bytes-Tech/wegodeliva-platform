@@ -45,6 +45,7 @@ it('tells each app its versions, features, limits, support contacts and pages', 
         ->assertJsonPath('data.features.apple_sign_in', false)
         ->assertJsonPath('data.payment_methods.paystack', true)
         ->assertJsonPath('data.limits.pay_on_delivery_max.amount_kobo', 2000000)
+        ->assertJsonPath('data.limits.chat_message_length', 1000)
         ->assertJsonPath('data.booking_cancellation.free_until_hours', 6)
         ->assertJsonPath('data.booking_cancellation.late_fee_percent', 25)
         ->assertJsonPath('data.support.whatsapp', '+2348012345678')

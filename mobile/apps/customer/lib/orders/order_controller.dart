@@ -12,12 +12,13 @@ typedef StopListening = Future<void> Function();
 /// Where live order updates come from. The real one is Supabase Realtime (ADR 0004); tests use
 /// a stand-in.
 abstract interface class OrderLiveSource {
-  /// Calls [onUpdate] whenever the server says the order changed, and [onLost] if the channel
-  /// cannot be joined or drops.
+  /// Calls [onUpdate] whenever the server sends one of [events] on the channel (by default,
+  /// that the order changed), and [onLost] if the channel cannot be joined or drops.
   StopListening watch(
     LiveAccess access, {
     required void Function() onUpdate,
     required void Function() onLost,
+    List<String> events = const ['order_updated'],
   });
 }
 
@@ -27,6 +28,7 @@ class SupabaseLiveSource implements OrderLiveSource {
     LiveAccess access, {
     required void Function() onUpdate,
     required void Function() onLost,
+    List<String> events = const ['order_updated'],
   }) {
     final client = RealtimeClient(
       access.url.replaceFirst(RegExp('^http'), 'ws'),
@@ -40,13 +42,14 @@ class SupabaseLiveSource implements OrderLiveSource {
     unawaited(
       client.setAuth(access.token).then((_) {
         if (stopped) return;
-        channel
-            .onBroadcast(event: 'order_updated', callback: (_) => onUpdate())
-            .subscribe((status, _) {
-              if (!stopped && status != RealtimeSubscribeStatus.subscribed) {
-                onLost();
-              }
-            });
+        for (final event in events) {
+          channel.onBroadcast(event: event, callback: (_) => onUpdate());
+        }
+        channel.subscribe((status, _) {
+          if (!stopped && status != RealtimeSubscribeStatus.subscribed) {
+            onLost();
+          }
+        });
       }),
     );
     return () async {

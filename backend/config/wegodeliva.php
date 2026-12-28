@@ -131,6 +131,7 @@ return [
         'kinds' => [
             'avatar' => ['folder' => 'avatars', 'types' => ['image/jpeg', 'image/png', 'image/webp']],
             'support_photo' => ['folder' => 'support', 'types' => ['image/jpeg', 'image/png', 'image/webp']],
+            'chat_photo' => ['folder' => 'chat', 'types' => ['image/jpeg', 'image/png', 'image/webp']],
             'prescription' => ['folder' => 'prescriptions', 'types' => ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']],
         ],
     ],
@@ -141,6 +142,15 @@ return [
         'multi_stop' => (bool) env('PARCELS_MULTI_STOP', true),
         // Pickup plus drop-offs.
         'max_stops' => (int) env('PARCELS_MAX_STOPS', 5),
+    ],
+
+    // In-app chat (spec 03 "Chat", spec 13 "Services and chat").
+    'chat' => [
+        'max_length' => (int) env('CHAT_MAX_LENGTH', 1000),
+        // Order chats turn read-only this long after the order ends.
+        'close_after_hours' => (int) env('CHAT_CLOSE_AFTER_HOURS', 24),
+        'page_size' => 30,
+        'messages_per_minute' => (int) env('CHAT_MESSAGES_PER_MINUTE', 20),
     ],
 
     // Service bookings (spec 04 §4.8, spec 13 "Services and chat").

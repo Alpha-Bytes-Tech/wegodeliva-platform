@@ -183,3 +183,14 @@ and unit and widget tests for cart, checkout and tracking.
   - **Bookings:** time and place, the start code to give the provider, "The job is done" and "Something wasn't right" (reason of 5+ characters) when the provider has finished, the automatic confirmation time, and the fee before a late cancel.
 - **API:** `GET /app/settings` now also gives `booking_cancellation` (`free_until_hours`, `late_fee_percent`) so the app can show the policy before paying (tested).
 
+### 3.8 notes (chat)
+
+- **Server** (`app/Services/Chat/Chat.php`, `ChatController`): tables `conversations`, `conversation_participants` (who has read up to when) and `messages` (text and/or a photo from the private `chat/` upload folder; removed messages keep their place without content; phone numbers and links are flagged for moderation).
+  - **Who chats:** taken from the order, never from the client. Order chats: the customer with the store's members (`order_customer_vendor`) or with the assigned rider (`order_customer_rider`, from assignment; a reassigned rider's old chat turns read-only). Support chats: one person with WeGoDeliva's admins, one open at a time.
+  - **When:** order chats are open until 24 h after the order ends, then read-only (`chat_closed`, 409). No rider yet: `chat_no_rider`, 409.
+  - **Routes**, the same for each side: customer `/me/chats…`, store `/vendor/chats…`, rider `/rider/chats…`, support `/admin/chats…` (admins only; can close and reopen support chats). `POST chats/order` and `POST chats/support` open or reuse a chat; `GET chats/{id}/messages?before=` pages 30 at a time; `POST …/messages` is rate-limited (20 a minute); `POST …/read` marks read; `POST …/live` gives a pass for the chat's Realtime channel only.
+  - **Live and push:** each message is broadcast on `conversation:{uuid}` (`message`, and `read` for read receipts), and pushed to the other side (store members, the rider, or the customer). Customer messages to support go to the admin inbox only. Read and send times keep microseconds, so a reply in the same second still counts as unread.
+  - Settings: `CHAT_MAX_LENGTH` (1,000, also in app settings `limits.chat_message_length`), `CHAT_CLOSE_AFTER_HOURS` (24), `CHAT_MESSAGES_PER_MINUTE` (20).
+- **Customer app** (`lib/chat/`): chat screen with newest at the bottom, "Show earlier messages", photos, "Seen" on the last message the other side read, and a read-only notice when closed. It is live over Realtime while open (falls back to reading every 10 s). Opened from an order ("Chat with the store / provider / operator", and "Chat with your rider" once assigned), from Help ("Chat with support"), from Profile → Messages (unread counts), and from a chat push.
+- **Later:** the store and rider apps' chat screens (Phases 4 and 5, same API), the admin support inbox page and moderation tools (Phase 6, API ready), and hiding the push while that chat is open on screen.
+

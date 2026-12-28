@@ -14,6 +14,7 @@ class AppSettings {
     this.pages = const [],
     this.onboarding = const [],
     this.parcelMaxStops = 2,
+    this.chatMessageLength = 1000,
     this.freeCancelHours,
     this.lateCancelFeePercent,
   });
@@ -42,6 +43,9 @@ class AppSettings {
       ).map((s) => Slide.fromJson(_map(s))).toList(),
       parcelMaxStops:
           (_map(json['limits'])['parcel_max_stops'] as num?)?.toInt() ?? 2,
+      chatMessageLength:
+          (_map(json['limits'])['chat_message_length'] as num?)?.toInt() ??
+          1000,
       freeCancelHours:
           (_map(json['booking_cancellation'])['free_until_hours'] as num?)
               ?.toInt(),
@@ -63,6 +67,9 @@ class AppSettings {
 
   /// Pickup plus drop-offs a parcel may have (at least 2).
   final int parcelMaxStops;
+
+  /// The longest chat message, in characters.
+  final int chatMessageLength;
 
   /// Bookings cancel free until this many hours before the start; later, the fee applies.
   final int? freeCancelHours;

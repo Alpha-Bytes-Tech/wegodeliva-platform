@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\Admin\VendorController as AdminVendorController;
 use App\Http\Controllers\Api\V1\AppController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\Catalogue\CatalogueController;
+use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\Customer\AddressController;
 use App\Http\Controllers\Api\V1\Customer\BookingController as CustomerBookingController;
 use App\Http\Controllers\Api\V1\Customer\FavouriteController;
@@ -50,7 +51,29 @@ use Illuminate\Support\Facades\Route;
 /*
  * API v1 (docs/spec/14-api-behaviour.md). JSON only; errors use the §14.1 format.
  */
-Route::prefix('v1')->group(function (): void {
+
+/**
+ * Chat routes for one side (spec 14 "Chat"): customer under /me, vendor under /vendor, rider
+ * under /rider, WeGoDeliva support under /admin. The side is passed to the controller.
+ */
+$chatRoutes = function (string $as): void {
+    Route::get('chats', [ChatController::class, 'index'])->defaults('chat_as', $as);
+    Route::get('chats/{conversation}', [ChatController::class, 'show'])->whereUuid('conversation')->defaults('chat_as', $as);
+    Route::get('chats/{conversation}/messages', [ChatController::class, 'messages'])->whereUuid('conversation')->defaults('chat_as', $as);
+    Route::post('chats/{conversation}/messages', [ChatController::class, 'send'])->whereUuid('conversation')->middleware('throttle:chat')->defaults('chat_as', $as);
+    Route::post('chats/{conversation}/read', [ChatController::class, 'read'])->whereUuid('conversation')->defaults('chat_as', $as);
+    Route::post('chats/{conversation}/live', [ChatController::class, 'live'])->whereUuid('conversation')->middleware('throttle:realtime')->defaults('chat_as', $as);
+    if ($as === 'support') {
+        Route::patch('chats/{conversation}', [ChatController::class, 'setStatus'])->whereUuid('conversation')->defaults('chat_as', $as);
+    } else {
+        Route::post('chats/order', [ChatController::class, 'openForOrder'])->middleware('throttle:chat')->defaults('chat_as', $as);
+    }
+    if ($as === 'customer') {
+        Route::post('chats/support', [ChatController::class, 'openSupport'])->middleware('throttle:chat')->defaults('chat_as', $as);
+    }
+};
+
+Route::prefix('v1')->group(function () use ($chatRoutes): void {
     Route::get('health', [HealthController::class, 'live']);
     Route::get('health/ready', [HealthController::class, 'ready']);
 
@@ -110,7 +133,7 @@ Route::prefix('v1')->group(function (): void {
     });
 
     // Customer app: own addresses and favourites.
-    Route::prefix('me')->middleware(['auth:sanctum', 'active', 'abilities:app:customer', 'throttle:api'])->group(function (): void {
+    Route::prefix('me')->middleware(['auth:sanctum', 'active', 'abilities:app:customer', 'throttle:api'])->group(function () use ($chatRoutes): void {
         Route::get('addresses', [AddressController::class, 'index']);
         Route::post('addresses', [AddressController::class, 'store']);
         Route::patch('addresses/{uuid}', [AddressController::class, 'update'])->whereUuid('uuid');
@@ -150,6 +173,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('support-tickets', [SupportTicketController::class, 'index']);
         Route::post('support-tickets', [SupportTicketController::class, 'store'])->middleware('throttle:support');
         Route::get('support-tickets/{ticket}', [SupportTicketController::class, 'show'])->whereUuid('ticket');
+        $chatRoutes('customer');
 
         Route::middleware('throttle:wallet')->group(function (): void {
             Route::get('wallet', [WalletController::class, 'show']);
@@ -163,7 +187,8 @@ Route::prefix('v1')->group(function (): void {
         Route::get('earnings', [RiderEarningsController::class, 'show']);
         Route::get('earnings/entries', [RiderEarningsController::class, 'entries']);
     });
-    Route::prefix('rider')->middleware(['auth:sanctum', 'active', 'abilities:app:rider', 'throttle:api'])->group(function (): void {
+    Route::prefix('rider')->middleware(['auth:sanctum', 'active', 'abilities:app:rider', 'throttle:api'])->group(function () use ($chatRoutes): void {
+        $chatRoutes('rider');
         Route::get('jobs', [JobController::class, 'index']);
         Route::get('jobs/{code}', [JobController::class, 'show']);
         Route::post('jobs/{code}/picked-up', [JobController::class, 'pickedUp']);
@@ -184,7 +209,8 @@ Route::prefix('v1')->group(function (): void {
     });
 
     // Vendor app: stores the user works at. Nested resources are scoped to their store.
-    Route::prefix('vendor')->middleware(['auth:sanctum', 'active', 'abilities:app:vendor', 'throttle:api'])->group(function (): void {
+    Route::prefix('vendor')->middleware(['auth:sanctum', 'active', 'abilities:app:vendor', 'throttle:api'])->group(function () use ($chatRoutes): void {
+        $chatRoutes('vendor');
         Route::get('stores', [StoreController::class, 'index']);
         Route::get('notifications', [NotificationController::class, 'index'])->defaults('app', 'vendor');
         Route::post('notifications/read', [NotificationController::class, 'markRead'])->defaults('app', 'vendor');
@@ -246,11 +272,12 @@ Route::prefix('v1')->group(function (): void {
         });
     });
 
-    Route::prefix('admin')->group(function (): void {
+    Route::prefix('admin')->group(function () use ($chatRoutes): void {
         Route::post('auth/login', [AuthController::class, 'adminLogin'])->middleware('throttle:login');
 
         // Admin endpoints need an admin-app token, not just an admin role.
-        Route::middleware(['auth:sanctum', 'active', 'abilities:app:admin', 'throttle:api'])->group(function (): void {
+        Route::middleware(['auth:sanctum', 'active', 'abilities:app:admin', 'throttle:api'])->group(function () use ($chatRoutes): void {
+            $chatRoutes('support');
             Route::get('audit-log', [AuditLogController::class, 'index']);
 
             Route::get('vendors', [AdminVendorController::class, 'index']);

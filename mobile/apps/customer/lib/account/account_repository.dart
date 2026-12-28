@@ -202,6 +202,7 @@ class InboxItem {
   String? get link => switch (data) {
     {'order': final String code} => '/o/$code',
     {'ticket': final String id} => '/support/tickets/$id',
+    {'conversation': final String id} => '/chats/$id',
     _ => null,
   };
 }
