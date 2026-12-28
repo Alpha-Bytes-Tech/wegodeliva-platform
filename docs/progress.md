@@ -77,6 +77,8 @@ Last updated: 2026-12-27
 
 - 2026-12-28 — **Push notifications in the apps (Phase 1 leftover)**: the shared core package now starts Firebase Messaging, registers the phone with `POST /devices` after sign-in (and when the token rotates), and removes it on sign-out. Tapping a push opens the order, chat or support ticket it is about, also when the push launched the app. CI writes the staging Firebase config from the `GOOGLE_SERVICES_JSON_CUSTOMER_STAGING` secret; builds without it have push off. Uses FCM's token API (its opt-in replacement needs server changes; noted in `push_service.dart`).
 
+- 2026-12-28 — **Push checked on a phone**: a test push from staging reached the owner's phone. Android does not show a push while the app is open, so the customer app now shows it as a banner with "View" (not on the page it is about, which updates live) and refreshes the unread counts.
+
 ## In progress
 
 - Owner: turn on the scheduler in Laravel Cloud (needed from 2.4 for scheduled orders; from 2.5 for payment timeouts and reconciliation; from 2.6 for store timeouts and order alerts; from 2.9b for booking timeouts, reminders and auto-confirmation).

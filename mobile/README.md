@@ -58,7 +58,8 @@ in the dev flavour only, to `10.0.2.2`/`localhost` (`android/app/src/dev/res/xml
 `packages/core` starts Firebase Messaging (`FirebasePushService.start`, called from each app's
 bootstrap) and keeps the server's device list in step with sign-in (`PushRegistrar`: `POST
 /devices` after sign-in and on token rotation, `DELETE /devices/{uuid}` on sign-out). The
-customer app opens the page a tapped push is about (`lib/push/push_tap_handler.dart`).
+customer app opens the page a tapped push is about, and shows a push that arrives while the app
+is open as a banner with "View" (skipped on the page it is about) (`lib/push/push_tap_handler.dart`).
 
 Firebase config files are never committed (`.gitignore`). On Android the Google services Gradle
 plugin is applied only when `android/app/src/<flavour>/google-services.json` exists; CI writes

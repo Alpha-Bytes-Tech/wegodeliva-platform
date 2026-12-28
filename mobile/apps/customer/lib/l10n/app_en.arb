@@ -1143,5 +1143,9 @@
         "type": "String"
       }
     }
+  },
+  "pushView": "View",
+  "@pushView": {
+    "description": "Action on the banner shown when a notification arrives while the app is open."
   }
 }
