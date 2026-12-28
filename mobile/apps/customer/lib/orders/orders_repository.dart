@@ -130,6 +130,7 @@ class CustomerOrder {
     this.review = const ReviewState(),
     this.parcel,
     this.booking,
+    this.prescription,
   });
 
   factory CustomerOrder.fromJson(Map<String, Object?> j) {
@@ -198,6 +199,9 @@ class CustomerOrder {
       booking: j['booking'] is Map
           ? BookingInfo.fromJson(_map(j['booking']))
           : null,
+      prescription: j['prescription'] is Map
+          ? PrescriptionInfo.fromJson(_map(j['prescription']))
+          : null,
     );
   }
 
@@ -238,6 +242,10 @@ class CustomerOrder {
   final ReviewState review;
   final ParcelInfo? parcel;
   final BookingInfo? booking;
+  final PrescriptionInfo? prescription;
+
+  /// The pharmacy has not priced it yet, so there is no price to show.
+  bool get awaitingPharmacy => status == 'awaiting_review';
 
   bool get isFinished => finalStatuses.contains(status);
   bool get isDelivery => fulfilment == 'delivery';
@@ -250,8 +258,51 @@ class CustomerOrder {
       status == 'awaiting_payment' &&
       (paymentMethod == 'paystack' || paymentMethod == 'flutterwave');
 
-  /// Food and shop orders can be ordered again; parcels and bookings cannot.
-  bool get canReorder => !isParcel && !isBooking && vendorSlug != null;
+  /// Food and shop orders can be ordered again; parcels, bookings and prescriptions cannot.
+  bool get canReorder =>
+      !isParcel && !isBooking && prescription == null && vendorSlug != null;
+}
+
+/// The prescription part of a pharmacy order (spec 09 "Review and pay").
+class PrescriptionInfo {
+  const PrescriptionInfo({
+    this.files = const [],
+    this.priced = false,
+    this.pharmacyNote,
+    this.reviewBy,
+    this.needsApproval = false,
+    this.approveBy,
+    this.paymentOptions = const {},
+  });
+
+  factory PrescriptionInfo.fromJson(Map<String, Object?> j) => PrescriptionInfo(
+    files: [
+      for (final f in _list(j['files']))
+        (url: f['url'] as String?, isPdf: f['type'] == 'pdf'),
+    ],
+    priced: j['priced'] == true,
+    pharmacyNote: j['pharmacy_note'] as String?,
+    reviewBy: _date(j['review_by']),
+    needsApproval: j['needs_approval'] == true,
+    approveBy: _date(j['approve_by']),
+    paymentOptions: _map(
+      j['payment_options'],
+    ).map((k, v) => MapEntry(k, v?.toString())),
+  );
+
+  final List<({String? url, bool isPdf})> files;
+  final bool priced;
+  final String? pharmacyNote;
+
+  /// When the pharmacy must have priced it by.
+  final DateTime? reviewBy;
+
+  /// Priced and waiting for the customer to approve and choose how to pay.
+  final bool needsApproval;
+  final DateTime? approveBy;
+
+  /// Payment method (wire name) → null if it can be used, else why not.
+  final Map<String, String?> paymentOptions;
 }
 
 /// A parcel's package and stops (spec 09 §9.6 "Parcel order details").
@@ -479,6 +530,41 @@ class OrdersRepository {
       CustomerOrder.fromJson(
         await _client.postJson('/me/orders/$code/report-problem', {
           'reason': reason,
+        }),
+      );
+
+  /// Sends prescription files to a pharmacy; the order waits for its price.
+  Future<CustomerOrder> sendPrescription({
+    required String vendorId,
+    required List<String> attachmentPaths,
+    required String fulfilment,
+    String? addressId,
+    List<({String productId, int quantity})> items = const [],
+    String? note,
+    required String idempotencyKey,
+  }) async => CustomerOrder.fromJson(
+    await _client.postJson(
+      '/me/prescriptions',
+      {
+        'vendor_id': vendorId,
+        'attachment_paths': attachmentPaths,
+        'fulfilment': fulfilment,
+        'address_id': ?addressId,
+        'items': [
+          for (final i in items)
+            {'product_id': i.productId, 'quantity': i.quantity},
+        ],
+        'note': ?note,
+      },
+      headers: {'Idempotency-Key': idempotencyKey},
+    ),
+  );
+
+  /// Accepts the pharmacy's price and chooses how to pay.
+  Future<CustomerOrder> approvePrice(String code, String paymentMethod) async =>
+      CustomerOrder.fromJson(
+        await _client.postJson('/me/orders/$code/approve-price', {
+          'payment_method': paymentMethod,
         }),
       );
 

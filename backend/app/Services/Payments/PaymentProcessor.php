@@ -49,10 +49,12 @@ final class PaymentProcessor
     /** Starts (or restarts) the gateway checkout for an order awaiting payment. */
     public function startOrderPayment(Order $order): Payment
     {
-        if ($order->status !== OrderStatus::AwaitingPayment || ! $order->payment_method->isGateway()) {
+        // A priced prescription has no payment method until the customer approves the price.
+        $method = $order->payment_method;
+        if ($order->status !== OrderStatus::AwaitingPayment || $method === null || ! $method->isGateway()) {
             throw new ApiException('order_not_payable', 409, meta: ['status' => $order->status->value]);
         }
-        $gateway = PaymentGateway::from($order->payment_method->value);
+        $gateway = PaymentGateway::from($method->value);
         $this->assertEnabled($gateway);
 
         $payment = $this->newPayment($order->customer_id, $gateway, $order->total_kobo, ['order_id' => $order->id]);
@@ -159,12 +161,18 @@ final class PaymentProcessor
         $orders = 0;
         $topups = 0;
 
-        Order::query()->where('status', OrderStatus::AwaitingPayment->value)->where('created_at', '<=', $cutoff)->orderBy('id')
+        // A priced prescription has its own window, counted from the pharmacy's price.
+        $priced = now()->subMinutes((int) config('wegodeliva.prescriptions.approve_window_minutes'));
+        Order::query()->where('status', OrderStatus::AwaitingPayment->value)
+            ->where(fn ($q) => $q->where(fn ($q) => $q->whereNull('reviewed_at')->where('created_at', '<=', $cutoff))
+                ->orWhere('reviewed_at', '<=', $priced))
+            ->orderBy('id')
             ->each(function (Order $order) use (&$orders): void {
                 $this->lastCheck(Payment::query()->where('order_id', $order->id));
                 $order->refresh();
                 if ($order->status === OrderStatus::AwaitingPayment) {
-                    $this->lifecycle->cancel($order, ActorRole::System, null, 'Payment not completed in time', Fault::None);
+                    $reason = $order->awaitsPriceApproval() ? 'The price was not approved in time' : 'Payment not completed in time';
+                    $this->lifecycle->cancel($order, ActorRole::System, null, $reason, Fault::None);
                     $order->forceFill(['payment_status' => PaymentStatus::Failed])->save();
                     $orders++;
                 }

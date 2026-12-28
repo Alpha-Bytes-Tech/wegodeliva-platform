@@ -36,6 +36,9 @@ Allowed transitions and who may trigger them:
 | awaiting_payment → placed / scheduled | | | | ✔ payment verified | ✔ |
 | awaiting_payment → cancelled | ✔ | | | ✔ payment timeout | ✔ |
 | awaiting_review → awaiting_payment / placed | | ✔ confirms items & price | | | ✔ |
+
+> Owner decision 2026-12-28 (ADR 0015): the pharmacy's price always moves the order to `awaiting_payment`; the customer approves it and chooses how to pay before it is placed.
+
 | awaiting_review → cancelled | ✔ | ✔ (reason) | | ✔ review timeout | ✔ |
 | scheduled → placed | | | | ✔ release time | ✔ |
 | scheduled → cancelled | ✔ (until release) | ✔ (reason) | | | ✔ |

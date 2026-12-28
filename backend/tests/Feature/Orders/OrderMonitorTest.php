@@ -42,8 +42,8 @@ it('alerts once when a store is slow and cancels with a full refund when it neve
     Order::query()->whereKey($slow->id)->update(['placed_at' => now()->subMinutes(6)]);
     Order::query()->whereKey($silent->id)->update(['placed_at' => now()->subMinutes(11)]);
 
-    $this->artisan('orders:monitor')->expectsOutput('Timed out 1, store alerts 1, rider alerts 0, stale alerts 0.')->assertSuccessful();
-    $this->artisan('orders:monitor')->expectsOutput('Timed out 0, store alerts 0, rider alerts 0, stale alerts 0.');
+    $this->artisan('orders:monitor')->expectsOutput('Timed out 1, store alerts 1, rider alerts 0, stale alerts 0, unreviewed prescriptions 0.')->assertSuccessful();
+    $this->artisan('orders:monitor')->expectsOutput('Timed out 0, store alerts 0, rider alerts 0, stale alerts 0, unreviewed prescriptions 0.');
 
     expect($silent->fresh()->status)->toBe(OrderStatus::Cancelled)
         ->and($silent->fresh()->fault)->toBe(Fault::Vendor)
@@ -62,11 +62,11 @@ it('escalates delivery orders that have no rider, and flags orders stuck for a d
     app(OrderStateMachine::class)->transition($order, OrderStatus::Accepted, ActorRole::Vendor);
     Order::query()->whereKey($order->id)->update(['accepted_at' => now()->subMinutes(11)]);
 
-    $this->artisan('orders:monitor')->expectsOutput('Timed out 0, store alerts 0, rider alerts 1, stale alerts 0.');
-    $this->artisan('orders:monitor')->expectsOutput('Timed out 0, store alerts 0, rider alerts 0, stale alerts 0.');
+    $this->artisan('orders:monitor')->expectsOutput('Timed out 0, store alerts 0, rider alerts 1, stale alerts 0, unreviewed prescriptions 0.');
+    $this->artisan('orders:monitor')->expectsOutput('Timed out 0, store alerts 0, rider alerts 0, stale alerts 0, unreviewed prescriptions 0.');
 
     Order::query()->whereKey($order->id)->update(['accepted_at' => now()->subMinutes(31), 'created_at' => now()->subHours(25)]);
-    $this->artisan('orders:monitor')->expectsOutput('Timed out 0, store alerts 0, rider alerts 1, stale alerts 1.');
+    $this->artisan('orders:monitor')->expectsOutput('Timed out 0, store alerts 0, rider alerts 1, stale alerts 1, unreviewed prescriptions 0.');
 
     expect($order->fresh()->rider_escalation_level)->toBe(2)
         ->and(AdminAuditLog::query()->pluck('action')->sort()->values()->all())->toBe(['order.no_rider', 'order.no_rider_escalated', 'order.stale']);

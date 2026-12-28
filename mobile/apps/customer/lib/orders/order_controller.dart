@@ -123,6 +123,13 @@ class OrderController extends AsyncNotifier<CustomerOrder> {
     if (order.isFinished) _stopAll();
   }
 
+  /// Approves a prescription's price with the chosen payment method.
+  Future<CustomerOrder> approvePrice(String paymentMethod) async {
+    final order = await _repo.approvePrice(code, paymentMethod);
+    if (!_disposed) state = AsyncData(order);
+    return order;
+  }
+
   Future<void> cancel({String? reason}) async {
     final order = await _repo.cancel(code, reason: reason);
     if (_disposed) return;

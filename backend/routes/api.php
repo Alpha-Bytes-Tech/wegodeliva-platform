@@ -158,6 +158,8 @@ Route::prefix('v1')->group(function () use ($chatRoutes): void {
             Route::post('orders', [OrderController::class, 'place']);
             Route::post('orders/{code}/cancel', [OrderController::class, 'cancel']);
             Route::post('orders/{code}/pay', [PaymentController::class, 'payOrder']);
+            Route::post('prescriptions', [OrderController::class, 'prescription']);
+            Route::post('orders/{code}/approve-price', [OrderController::class, 'approvePrice']);
             Route::post('payments/{reference}/verify', [PaymentController::class, 'verify']);
         });
         Route::post('orders/{code}/reviews', [ReviewController::class, 'store']);
@@ -238,6 +240,7 @@ Route::prefix('v1')->group(function () use ($chatRoutes): void {
             Route::get('orders/{code}', [VendorOrderController::class, 'show']);
             Route::post('orders/{code}/accept', [VendorOrderController::class, 'accept']);
             Route::post('orders/{code}/reject', [VendorOrderController::class, 'reject']);
+            Route::post('orders/{code}/price', [VendorOrderController::class, 'price']);
             Route::post('orders/{code}/ready', [VendorOrderController::class, 'ready']);
             Route::post('orders/{code}/handover', [VendorOrderController::class, 'handover'])->middleware('throttle:handover');
 

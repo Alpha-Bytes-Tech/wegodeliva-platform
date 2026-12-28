@@ -11,6 +11,7 @@ import '../cart/cart.dart';
 import '../catalogue/catalogue_repository.dart';
 import '../catalogue/models.dart';
 import '../catalogue/option_selection.dart';
+import '../checkout/checkout_repository.dart';
 import '../checkout/payment_screen.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../update/update_gate.dart';
@@ -102,6 +103,8 @@ class _OrderDetails extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: WgdSpacing.xl),
       children: [
         _StatusHeader(order: order),
+        if (order.prescription != null)
+          _PrescriptionCard(order: order, prescription: order.prescription!),
         if (order.awaitingPayment)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: WgdSpacing.md),
@@ -749,31 +752,174 @@ class _Lines extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Text(line.total.formatted),
+                  if (!order.awaitingPharmacy) Text(line.total.formatted),
                 ],
               ),
             ),
-          const Divider(),
-          for (final (label, amount) in rows)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                children: [
-                  Expanded(child: Text(label)),
-                  Text(amount.formatted),
-                ],
+          if (order.awaitingPharmacy) ...[
+            const SizedBox(height: WgdSpacing.xs),
+            Text(l10n.priceToBeConfirmed, style: theme.textTheme.bodyMedium),
+          ] else ...[
+            const Divider(),
+            for (final (label, amount) in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(label)),
+                    Text(amount.formatted),
+                  ],
+                ),
               ),
+            const SizedBox(height: WgdSpacing.xs),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(l10n.total, style: theme.textTheme.titleMedium),
+                ),
+                Text(order.total.formatted, style: theme.textTheme.titleMedium),
+              ],
             ),
-          const SizedBox(height: WgdSpacing.xs),
-          Row(
-            children: [
-              Expanded(
-                child: Text(l10n.total, style: theme.textTheme.titleMedium),
-              ),
-              Text(order.total.formatted, style: theme.textTheme.titleMedium),
-            ],
-          ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// A pharmacy order's prescription: waiting for the price, or "Review and pay" once priced
+/// (spec 09 "Review and pay"). Approving with a card, transfer or USSD goes on to payment.
+class _PrescriptionCard extends ConsumerStatefulWidget {
+  const _PrescriptionCard({required this.order, required this.prescription});
+
+  final CustomerOrder order;
+  final PrescriptionInfo prescription;
+
+  @override
+  ConsumerState<_PrescriptionCard> createState() => _PrescriptionCardState();
+}
+
+class _PrescriptionCardState extends ConsumerState<_PrescriptionCard> {
+  PayMethod? _method;
+  bool _busy = false;
+
+  Future<void> _approve() async {
+    final method = _method;
+    if (method == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    setState(() => _busy = true);
+    try {
+      final order = await ref
+          .read(orderProvider(widget.order.code).notifier)
+          .approvePrice(method.wire);
+      if (order.awaitingPayment) {
+        unawaited(router.push(CheckoutRoutes.pay(order.code)));
+      }
+    } on ApiException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.error.message)));
+      await ref.read(orderProvider(widget.order.code).notifier).refresh();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final rx = widget.prescription;
+    final order = widget.order;
+    final files = l10n.prescriptionFiles(rx.files.length);
+    final names = {
+      PayMethod.paystack: l10n.payCard,
+      PayMethod.flutterwave: l10n.payFlutterwave,
+      PayMethod.wallet: l10n.payWallet,
+      PayMethod.payOnDelivery: l10n.payOnDelivery,
+    };
+    String reason(String? r) => switch (r) {
+      'insufficient_balance' => l10n.walletTooLow,
+      'above_limit' => l10n.podAboveLimit,
+      _ => l10n.methodUnavailable,
+    };
+    final methods = [
+      for (final m in PayMethod.values)
+        if (rx.paymentOptions.containsKey(m.wire)) m,
+    ];
+
+    return Card(
+      margin: const EdgeInsets.all(WgdSpacing.md),
+      child: Padding(
+        padding: const EdgeInsets.all(WgdSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.medication_outlined),
+                const SizedBox(width: WgdSpacing.sm),
+                Expanded(
+                  child: Text(
+                    rx.needsApproval
+                        ? l10n.reviewAndPay
+                        : l10n.yourPrescription,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: WgdSpacing.xs),
+            Text(files, style: theme.textTheme.bodySmall),
+            if (order.awaitingPharmacy) ...[
+              const SizedBox(height: WgdSpacing.sm),
+              Text(l10n.pharmacyChecking(order.vendorName)),
+              if (rx.reviewBy != null)
+                Text(
+                  l10n.pharmacyReplyBy(formatDateTime(context, rx.reviewBy!)),
+                  style: theme.textTheme.bodySmall,
+                ),
+            ],
+            if (rx.pharmacyNote != null && rx.pharmacyNote!.isNotEmpty) ...[
+              const SizedBox(height: WgdSpacing.sm),
+              Text(l10n.pharmacyNoteLabel, style: theme.textTheme.labelLarge),
+              Text(rx.pharmacyNote!),
+            ],
+            if (rx.needsApproval) ...[
+              const SizedBox(height: WgdSpacing.sm),
+              Text(l10n.reviewPriceHelp(order.total.formatted)),
+              if (rx.approveBy != null)
+                Text(
+                  l10n.approveBy(formatDateTime(context, rx.approveBy!)),
+                  style: theme.textTheme.bodySmall,
+                ),
+              const SizedBox(height: WgdSpacing.sm),
+              Text(l10n.payWith, style: theme.textTheme.titleSmall),
+              RadioGroup<PayMethod>(
+                groupValue: _method,
+                onChanged: (m) => setState(() => _method = m),
+                child: Column(
+                  children: [
+                    for (final m in methods)
+                      RadioListTile<PayMethod>(
+                        contentPadding: EdgeInsets.zero,
+                        value: m,
+                        enabled: rx.paymentOptions[m.wire] == null && !_busy,
+                        title: Text(names[m]!),
+                        subtitle: rx.paymentOptions[m.wire] == null
+                            ? null
+                            : Text(reason(rx.paymentOptions[m.wire])),
+                      ),
+                  ],
+                ),
+              ),
+              WgdPrimaryButton(
+                label: l10n.approveAndPay(order.total.formatted),
+                busy: _busy,
+                onPressed: _method == null || _busy ? null : _approve,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

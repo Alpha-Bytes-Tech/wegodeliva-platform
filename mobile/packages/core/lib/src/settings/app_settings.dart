@@ -15,6 +15,7 @@ class AppSettings {
     this.onboarding = const [],
     this.parcelMaxStops = 2,
     this.chatMessageLength = 1000,
+    this.prescriptionMaxFiles = 3,
     this.freeCancelHours,
     this.lateCancelFeePercent,
   });
@@ -46,6 +47,9 @@ class AppSettings {
       chatMessageLength:
           (_map(json['limits'])['chat_message_length'] as num?)?.toInt() ??
           1000,
+      prescriptionMaxFiles:
+          (_map(json['limits'])['prescription_max_files'] as num?)?.toInt() ??
+          3,
       freeCancelHours:
           (_map(json['booking_cancellation'])['free_until_hours'] as num?)
               ?.toInt(),
@@ -70,6 +74,9 @@ class AppSettings {
 
   /// The longest chat message, in characters.
   final int chatMessageLength;
+
+  /// The most prescription photos or files one order can carry.
+  final int prescriptionMaxFiles;
 
   /// Bookings cancel free until this many hours before the start; later, the fee applies.
   final int? freeCancelHours;

@@ -186,6 +186,63 @@ class FakeOrdersRepository implements OrdersRepository {
     return CustomerOrder.fromJson(json);
   }
 
+  final prescriptions = <Map<String, Object?>>[];
+  final approvals = <({String code, String method})>[];
+  ApiException? prescriptionError;
+  ApiException? approveError;
+
+  /// The order a sent prescription becomes.
+  Map<String, Object?> prescriptionOrder = rxOrderJson();
+
+  /// What approving a price turns the order into, by payment method.
+  Map<String, Object?> Function(String method) approved = (method) => {
+    ...rxOrderJson(
+      status: method == 'paystack' || method == 'flutterwave'
+          ? 'awaiting_payment'
+          : 'placed',
+      priced: true,
+    ),
+    'prescription': {
+      ...(rxOrderJson(priced: true)['prescription']! as Map),
+      'needs_approval': false,
+      'payment_options': null,
+    },
+    'payment_method': method,
+  };
+
+  @override
+  Future<CustomerOrder> sendPrescription({
+    required String vendorId,
+    required List<String> attachmentPaths,
+    required String fulfilment,
+    String? addressId,
+    List<({String productId, int quantity})> items = const [],
+    String? note,
+    required String idempotencyKey,
+  }) async {
+    prescriptions.add({
+      'vendor_id': vendorId,
+      'attachment_paths': attachmentPaths,
+      'fulfilment': fulfilment,
+      'address_id': addressId,
+      'items': [for (final i in items) '${i.productId}x${i.quantity}'],
+      'note': note,
+      'key': idempotencyKey,
+    });
+    if (prescriptionError != null) throw prescriptionError!;
+    put(prescriptionOrder);
+    return CustomerOrder.fromJson(prescriptionOrder);
+  }
+
+  @override
+  Future<CustomerOrder> approvePrice(String code, String paymentMethod) async {
+    approvals.add((code: code, method: paymentMethod));
+    if (approveError != null) throw approveError!;
+    final json = approved(paymentMethod);
+    orders[code] = [json];
+    return CustomerOrder.fromJson(json);
+  }
+
   @override
   Future<ReorderCart> reorder(String code) async => reorderCart;
 
@@ -267,3 +324,61 @@ Widget fakeTrackingMap({
 /// A one-page list of orders.
 Page<CustomerOrder> pageOf(List<Map<String, Object?>> orders, {String? next}) =>
     Page(orders.map(CustomerOrder.fromJson).toList(), next: next);
+
+/// A pharmacy prescription order: waiting for the pharmacy, or priced and waiting for approval.
+Map<String, Object?> rxOrderJson({
+  String code = 'WGD-RX0001',
+  String status = 'awaiting_review',
+  bool priced = false,
+  Map<String, Object?> paymentOptions = const {
+    'paystack': null,
+    'flutterwave': null,
+    'wallet': 'insufficient_balance',
+    'pay_on_delivery': null,
+  },
+}) {
+  final base = orderJson(
+    code: code,
+    status: status,
+    type: 'pharmacy',
+    paymentMethod: '',
+    handoverCode: null,
+    canCancel: true,
+  );
+  final needsApproval = priced && status == 'awaiting_payment';
+  return {
+    ...base,
+    'payment_method': null,
+    'vendor': {
+      ...(base['vendor']! as Map),
+      'name': 'Pharma Plus',
+      'slug': 'pharma-plus',
+    },
+    'items': [
+      {
+        'product_id': null,
+        'name': 'Amoxicillin 500mg',
+        'quantity': 2,
+        'unit_price': money(250000),
+        'options': <Object?>[],
+        'line_total': money(500000),
+      },
+    ],
+    'fees': <Object?>[],
+    'service_fee': money(0),
+    'tip': money(0),
+    'subtotal': money(priced ? 500000 : 0),
+    'total': money(priced ? 550000 : 50000),
+    'prescription': {
+      'files': [
+        {'url': 'https://files.example/rx-1.jpg', 'type': 'image'},
+      ],
+      'priced': priced,
+      'pharmacy_note': priced ? 'Swapped for a cheaper brand.' : null,
+      'review_by': status == 'awaiting_review' ? '2026-12-27T10:00:00Z' : null,
+      'needs_approval': needsApproval,
+      'approve_by': needsApproval ? '2026-12-27T11:00:00Z' : null,
+      'payment_options': needsApproval ? paymentOptions : null,
+    },
+  };
+}

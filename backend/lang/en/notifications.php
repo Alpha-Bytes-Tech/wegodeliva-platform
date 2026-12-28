@@ -7,6 +7,8 @@ return [
         'chat_message' => ['title' => 'New message from :name', 'body' => 'About order :code. Tap to reply.'],
         'support_reply' => ['title' => 'WeGoDeliva Support replied', 'body' => 'Tap to read the reply.'],
         'order_placed' => ['title' => 'Order received', 'body' => ':vendor has your order :code.'],
+        'prescription_sent' => ['title' => 'Prescription sent', 'body' => ':vendor will check it and send you a price for order :code.'],
+        'prescription_priced' => ['title' => 'Review and pay', 'body' => ':vendor priced order :code at :total. Tap to review and pay.'],
         'order_scheduled' => ['title' => 'Order scheduled', 'body' => 'Order :code from :vendor is booked for :time.'],
         'order_accepted' => ['title' => 'Being prepared', 'body' => ':vendor is preparing order :code. Ready in about :minutes min.'],
         'order_ready_pickup' => ['title' => 'Ready for pickup', 'body' => 'Order :code is ready at :vendor. Show your handover code at the counter.'],
@@ -30,6 +32,7 @@ return [
     'vendor' => [
         'chat_message' => ['title' => 'New message from :name', 'body' => 'About order :code. Tap to reply.'],
         'new_order' => ['title' => 'New order :code', 'body' => ':items item(s), :total. Open to accept.'],
+        'prescription_received' => ['title' => 'New prescription :code', 'body' => 'A customer sent a prescription. Open it to price the order.'],
         'new_booking' => ['title' => 'New booking :code', 'body' => ':service for :time. Open to confirm or decline.'],
         'booking_reminder' => ['title' => 'Booking coming up', 'body' => 'Booking :code is at :time.'],
         'booking_disputed' => ['title' => 'Problem reported on :code', 'body' => 'The customer reported a problem. Our team will contact you.'],

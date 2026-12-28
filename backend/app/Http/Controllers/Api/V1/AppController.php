@@ -39,6 +39,7 @@ class AppController extends Controller
                 'parcels' => (bool) $w['parcels']['enabled'],
                 'multi_stop_parcels' => (bool) $w['parcels']['multi_stop'],
                 'service_bookings' => (bool) $w['bookings']['enabled'],
+                'prescriptions' => (bool) $w['prescriptions']['enabled'],
                 'referrals' => (bool) $w['referrals']['enabled'],
                 'wallet_topups' => (bool) $w['payments']['topups_enabled'],
                 'campus_mode' => (bool) $w['pricing']['campus_mode'],
@@ -57,6 +58,7 @@ class AppController extends Controller
                 'parcel_max_stops' => (int) $w['parcels']['max_stops'],
                 'ticket_photos' => (int) $w['app']['max_ticket_photos'],
                 'chat_message_length' => (int) $w['chat']['max_length'],
+                'prescription_max_files' => (int) $w['prescriptions']['max_files'],
             ],
             // Shown before a booking is paid for (spec 09 §9.9 "cancellation policy").
             'booking_cancellation' => [

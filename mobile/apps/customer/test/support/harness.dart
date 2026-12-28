@@ -110,6 +110,7 @@ AppSettings settings({String minVersion = '1.0.0', String latest = '1.0.0'}) =>
         'parcels': true,
         'multi_stop_parcels': true,
         'service_bookings': true,
+        'prescriptions': true,
       },
       'limits': {'parcel_max_stops': 3},
       'booking_cancellation': {'free_until_hours': 12, 'late_fee_percent': 50},
