@@ -55,15 +55,16 @@ in the dev flavour only, to `10.0.2.2`/`localhost` (`android/app/src/dev/res/xml
 
 ## Push notifications (FCM)
 
-`PushService` in `core` is a no-op for now. To wire FCM once the team has access to the
-existing Firebase project:
+`packages/core` starts Firebase Messaging (`FirebasePushService.start`, called from each app's
+bootstrap) and keeps the server's device list in step with sign-in (`PushRegistrar`: `POST
+/devices` after sign-in and on token rotation, `DELETE /devices/{uuid}` on sign-out). The
+customer app opens the page a tapped push is about (`lib/push/push_tap_handler.dart`).
 
-1. Add `firebase_core` and `firebase_messaging` to `packages/core`.
-2. Run `flutterfire configure` locally per app and flavour. It writes
-   `google-services.json`, `GoogleService-Info.plist` and `firebase_options.dart`; these are in
-   `.gitignore` and must be provided to CI from secrets, never committed.
-3. Implement `PushService.deviceToken()` with `FirebaseMessaging.instance.getToken()` and send it
-   to `POST /api/v1/devices` after sign-in.
+Firebase config files are never committed (`.gitignore`). On Android the Google services Gradle
+plugin is applied only when `android/app/src/<flavour>/google-services.json` exists; CI writes
+the staging one from the `GOOGLE_SERVICES_JSON_CUSTOMER_STAGING` secret. Without it, or on iOS
+until a `GoogleService-Info.plist` is provided, push is simply off. The vendor and rider apps
+get the same wiring in Phases 4 and 5.
 
 ## Rules
 

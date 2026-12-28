@@ -199,13 +199,16 @@ class InboxItem {
   );
 
   /// The in-app page this notification is about, if any.
-  String? get link => switch (data) {
-    {'order': final String code} => '/o/$code',
-    {'ticket': final String id} => '/support/tickets/$id',
-    {'conversation': final String id} => '/chats/$id',
-    _ => null,
-  };
+  String? get link => notificationLink(data);
 }
+
+/// The in-app page a notification's `data` points at (inbox items and tapped pushes alike).
+String? notificationLink(Map<String, Object?> data) => switch (data) {
+  {'order': final String code} when code.isNotEmpty => '/o/$code',
+  {'ticket': final String id} when id.isNotEmpty => '/support/tickets/$id',
+  {'conversation': final String id} when id.isNotEmpty => '/chats/$id',
+  _ => null,
+};
 
 class SupportTicket {
   const SupportTicket({

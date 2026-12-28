@@ -85,6 +85,22 @@ goes through the same code the apps will, so pushes, live updates and money move
 Both commands refuse to run unless `DEMO_DATA_ENABLED=true` is set. **Never set it on
 production.** Run them from the Commands tab, then remove the stores before launch (Phase 7).
 
+### Push notifications (staging)
+
+Two halves, both kept out of the repository:
+
+1. **Server**: the Firebase service-account key, base64-encoded, in Laravel Cloud as
+   `FIREBASE_CREDENTIALS_BASE64`. Check it from the Commands tab without printing it:
+   `php artisan tinker --execute='$v = (string) config("services.fcm.credentials"); $c = json_decode(base64_decode($v), true); echo strlen($v), " ", $c["project_id"] ?? "not readable";'`
+2. **App**: in the Firebase console (project settings → Your apps → Add app → Android), add
+   `com.wegodeliva.customerapp.staging`, download its `google-services.json`, and save the
+   whole file's contents as the GitHub secret `GOOGLE_SERVICES_JSON_CUSTOMER_STAGING`. CI
+   checks the package name and writes it into the staging build; without it the APK still
+   builds, with push off (the log says so).
+
+On the phone, push starts after sign-in: Android 13+ asks for permission then. Tapping a push
+opens the order, chat or support ticket it is about.
+
 ### Later
 - Done 2026-11-24: the app now runs in the EU environment, next to the database (eu-central-1).
 - Scale to zero is on: fine for staging; turn it off for launch.

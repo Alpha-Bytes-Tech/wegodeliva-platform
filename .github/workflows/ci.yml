@@ -202,6 +202,25 @@ jobs:
           # The SHA-1 fingerprint is public; it goes into the Maps key restrictions.
           keytool -list -v -keystore "$RUNNER_TEMP/staging.jks" -storepass "$KEYSTORE_PASSWORD" \
             | grep -m1 'SHA1:' | sed 's/^ */Staging signing key /'
+      # Push (FCM): the Firebase config for the staging app id lives only in a GitHub secret
+      # (CLAUDE.md §4). Without it the APK still builds, with push off.
+      - name: Write the staging Firebase config
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON_CUSTOMER_STAGING }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::warning::GOOGLE_SERVICES_JSON_CUSTOMER_STAGING is not set; this APK has no push notifications."
+            exit 0
+          fi
+          target=apps/customer/android/app/src/staging/google-services.json
+          mkdir -p "$(dirname "$target")"
+          printf '%s' "$GOOGLE_SERVICES_JSON" > "$target"
+          # The package name is not secret; check it without printing anything else.
+          if ! jq -e '[.client[].client_info.android_client_info.package_name] | index("com.wegodeliva.customerapp.staging")' "$target" > /dev/null; then
+            echo "::error::The Firebase config has no Android app com.wegodeliva.customerapp.staging (or is not valid JSON)."
+            exit 1
+          fi
+          echo "Firebase config written for com.wegodeliva.customerapp.staging; push is on."
       - name: Build the staging APK
         working-directory: mobile/apps/customer
         env:

@@ -5,6 +5,7 @@ import 'auth/auth_repository.dart';
 import 'config/app_config.dart';
 import 'logging/app_logger.dart';
 import 'network/api_client.dart';
+import 'push/push_registrar.dart';
 import 'push/push_service.dart';
 import 'settings/app_settings.dart';
 import 'settings/settings_repository.dart';
@@ -42,8 +43,18 @@ final appSettingsProvider = FutureProvider<AppSettings>(
   (ref) => ref.watch(settingsRepositoryProvider).load(),
 );
 
+/// Overridden in each app's bootstrap with [FirebasePushService.start]'s result.
 final pushServiceProvider = Provider<PushService>(
   (ref) => const NoopPushService(),
+);
+
+final pushRegistrarProvider = Provider<PushRegistrar>(
+  (ref) => PushRegistrar(
+    ref.watch(pushServiceProvider),
+    () => ref.read(apiClientProvider),
+    () => ref.read(keyValueStoreProvider),
+    ref.watch(loggerProvider),
+  ),
 );
 
 final apiClientProvider = Provider<ApiClient>(

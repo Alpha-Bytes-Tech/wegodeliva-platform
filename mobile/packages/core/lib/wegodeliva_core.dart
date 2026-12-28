@@ -13,6 +13,7 @@ export 'src/models/auth_user.dart';
 export 'src/models/otp_timing.dart';
 export 'src/network/api_client.dart';
 export 'src/providers.dart';
+export 'src/push/push_registrar.dart';
 export 'src/push/push_service.dart';
 export 'src/settings/app_settings.dart';
 export 'src/settings/app_version.dart';

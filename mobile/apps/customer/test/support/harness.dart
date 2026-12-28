@@ -145,6 +145,7 @@ class Harness {
     LocationService? location,
     FakeCatalogue? catalogue,
     List<SavedAddress> addresses = const [office, home],
+    PushService? push,
   }) : catalogue = catalogue ?? FakeCatalogue(),
        addresses = FakeAddressRepository(addresses),
        checkout = FakeCheckoutRepository(),
@@ -171,6 +172,7 @@ class Harness {
         authRepositoryProvider.overrideWithValue(repository),
         loggerProvider.overrideWithValue(AppLogger(enabled: false)),
         keyValueStoreProvider.overrideWithValue(store),
+        pushServiceProvider.overrideWithValue(push ?? const NoopPushService()),
         appSettingsProvider.overrideWith(
           (ref) async => appSettings ?? settings(),
         ),

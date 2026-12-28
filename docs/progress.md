@@ -73,6 +73,10 @@ Last updated: 2026-12-27
 
 - 2026-12-28 — **Demo data for testing staging**: `demo:seed` (five demo stores, products, an owner and two riders) and `demo:advance` (plays the store and rider for an order at a demo store), both off unless `DEMO_DATA_ENABLED=true` (runbook: staging.md). Phase 3 check found staging had no stores.
 
+- 2026-12-28 — **Phase 3 check on staging (in progress)**: with the demo stores, a pay-on-delivery food order went through on a phone end to end: order, store accepts, rider assigned, picked up, delivered with the handover code, rated. Live updates reached the phone within seconds; the scheduler (store timeout) and queue worker are running. Still to test: card payment, wallet top-up, parcel, booking, chat, prescription, profile and support photo upload. Staging has `VENDOR_TIMEOUT_MINUTES=60` for manual testing.
+
+- 2026-12-28 — **Push notifications in the apps (Phase 1 leftover)**: the shared core package now starts Firebase Messaging, registers the phone with `POST /devices` after sign-in (and when the token rotates), and removes it on sign-out. Tapping a push opens the order, chat or support ticket it is about, also when the push launched the app. CI writes the staging Firebase config from the `GOOGLE_SERVICES_JSON_CUSTOMER_STAGING` secret; builds without it have push off. Uses FCM's token API (its opt-in replacement needs server changes; noted in `push_service.dart`).
+
 ## In progress
 
 - Owner: turn on the scheduler in Laravel Cloud (needed from 2.4 for scheduled orders; from 2.5 for payment timeouts and reconciliation; from 2.6 for store timeouts and order alerts; from 2.9b for booking timeouts, reminders and auto-confirmation).
@@ -81,15 +85,15 @@ Last updated: 2026-12-27
 - Owner (uploads, from 3.1): create a private Supabase Storage bucket `uploads`; add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Laravel Cloud; set `SUPPORT_WHATSAPP`.
 - Owner (Maps, from 3.4): `GOOGLE_MAPS_SERVER_KEY` in Laravel Cloud (then redeploy); GitHub secrets `GOOGLE_MAPS_ANDROID_KEY` and `GOOGLE_MAPS_IOS_KEY` (reported added 2026-12-27; CI confirms). Create a staging signing key and add `STAGING_KEYSTORE_BASE64`, `STAGING_KEYSTORE_PASSWORD` (and `STAGING_KEY_ALIAS` if not `wegodeliva-staging`) as GitHub secrets; then add its SHA-1 from the CI log to the Android Maps key's restrictions.
 - Owner (live tracking, from 3.5): add `SUPABASE_ANON_KEY` and `SUPABASE_JWT_SECRET` (Supabase → Project Settings → API / JWT) to Laravel Cloud next to `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and run a queue worker (broadcasts are queued). Approve applying the Realtime channel policy (`supabase/migrations/20261227090000_realtime_private_channels.sql`) to the staging project. Until then the app falls back to refreshing every 30 seconds.
-- Owner (push notifications): add the Firebase service-account key, base64-encoded, to Laravel Cloud as `FIREBASE_CREDENTIALS_BASE64`.
+- Owner (push notifications): `FIREBASE_CREDENTIALS_BASE64` is in Laravel Cloud (checked 2026-12-28: project `we-go-deliva`). Still to do: in the Firebase console add the Android app `com.wegodeliva.customerapp.staging` and save its `google-services.json` as the GitHub secret `GOOGLE_SERVICES_JSON_CUSTOMER_STAGING` (runbook: staging.md).
 - Owner: queue worker on Laravel Cloud (needed from 2.8: every notification goes through the queue), Brevo (domain DNS + SMTP key), removing Supabase secrets from the Vercel project, deleting `SUPER_ADMIN_PASSWORD` from Laravel Cloud.
 
 ## Next
 
 1. Before launch: turn off scale-to-zero on Laravel Cloud.
 2. Before launch: publish `assetlinks.json` and `apple-app-site-association` on wegodeliva.com for App Links / Universal Links.
-3. Phase 1 leftovers: admin TOTP; iOS flavour schemes + privacy manifest + Sign in with Apple capability (needs a Mac); FCM wiring once Firebase access is granted; OpenAPI generation for the API; `X-App-Version` / 426 check; move CI and code to Flutter 3.48 (`material.dart` deprecation) in its own PR.
-4. Phase 3 — all milestones built; next, seed demo data on staging and check the phase's "done when" on a phone, then Phase 4 (vendor app and portal, including the pharmacy pricing screen). The customer app now covers ADR 0012's phone re-confirmation and "set a password"; the vendor and rider apps still need them in Phases 4 and 5.
+3. Phase 1 leftovers: admin TOTP; iOS flavour schemes + privacy manifest + Sign in with Apple capability (needs a Mac); OpenAPI generation for the API; `X-App-Version` / 426 check; move CI and code to Flutter 3.48 (`material.dart` deprecation) in its own PR.
+4. Phase 3 — all milestones built and demo data seeded on staging; next, finish checking the phase's "done when" on a phone (see Done), then Phase 4 (vendor app and portal, including the pharmacy pricing screen). The customer app now covers ADR 0012's phone re-confirmation and "set a password"; the vendor and rider apps still need them in Phases 4 and 5.
 
 ## Blockers / owner actions
 
