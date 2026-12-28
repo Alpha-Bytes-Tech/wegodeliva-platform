@@ -22,7 +22,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
@@ -53,6 +53,16 @@
                 <data android:pathPrefix="/p/"/>
                 <data android:pathPrefix="/o/"/>
                 <data android:path="/payment/return"/>
+            </intent-filter>
+            <!-- Payment return until App Links are published: the API's /payment/return page opens
+                 wegodeliva://app/payment/return (carries no data; the app asks the server). singleTask
+                 brings back the running app and closes the payment browser above it, instead of
+                 starting a second copy that has lost the payment in progress. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="wegodeliva" android:host="app" android:path="/payment/return"/>
             </intent-filter>
         </activity>
         <meta-data

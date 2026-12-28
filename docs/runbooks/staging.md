@@ -101,6 +101,21 @@ Two halves, both kept out of the repository:
 On the phone, push starts after sign-in: Android 13+ asks for permission then. Tapping a push
 opens the order, chat or support ticket it is about.
 
+### Card payments (staging)
+
+Gateway keys are in Laravel Cloud (see section 2). Two more settings:
+
+1. **Return to the app.** Until `assetlinks.json` is published on wegodeliva.com, the gateway
+   returns the customer to this API's own page, whose button opens the app:
+   `PAYMENT_CALLBACK_URL=https://wegodeliva-platform-eu-production-q1ab72.laravel.cloud/payment/return`
+   and `PAYMENT_RETURN_APP_PACKAGE=com.wegodeliva.customerapp.staging`. Redeploy after setting them.
+2. **Webhooks.** In each gateway's dashboard, test mode, set the webhook URL to
+   `https://wegodeliva-platform-eu-production-q1ab72.laravel.cloud/api/v1/webhooks/paystack`
+   (or `/webhooks/flutterwave`). Without it the server learns of a payment only when the app
+   asks, or when the payment timeout re-checks it.
+
+Paystack test card: `4084 0840 8408 4081`, any future expiry, CVV `408`, PIN `0000`, OTP `123456`.
+
 ### Later
 - Done 2026-11-24: the app now runs in the EU environment, next to the database (eu-central-1).
 - Scale to zero is on: fine for staging; turn it off for launch.

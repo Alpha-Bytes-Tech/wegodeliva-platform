@@ -4,6 +4,7 @@ import 'package:customer_app/account/account_repository.dart';
 import 'package:customer_app/profile/page_screen.dart';
 import 'package:customer_app/router.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wegodeliva_core/wegodeliva_core.dart';
 
@@ -122,6 +123,32 @@ void main() {
       expect(find.text('Money added to your wallet'), findsOneWidget);
       expect(h.account.verifications, ['TOP-REF-1']);
     });
+
+    testWidgets(
+      "the API's return page link (wegodeliva://app/payment/return) does the same",
+      (tester) async {
+        final h = await signedIn(tester);
+        await openTab(tester, 'Wallet');
+        await tapOn(tester, find.widgetWithText(FilledButton, 'Top up'));
+        await tapOn(tester, find.text('₦1,000'));
+        await tapOn(tester, find.text('Top up ₦1,000'));
+
+        // As Android delivers it when the return page's button opens the running app.
+        await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+          'flutter/navigation',
+          const JSONMethodCodec().encodeMethodCall(
+            const MethodCall('pushRouteInformation', {
+              'location': 'wegodeliva://app/payment/return',
+              'state': null,
+            }),
+          ),
+          (_) {},
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Money added to your wallet'), findsOneWidget);
+        expect(h.account.verifications, ['TOP-REF-1']);
+      },
+    );
   });
 
   testWidgets(
