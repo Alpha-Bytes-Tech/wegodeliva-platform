@@ -146,6 +146,12 @@ return [
 
     // In-app chat (spec 03 "Chat", spec 13 "Services and chat").
     // Pharmacy prescription orders (spec 13): the pharmacy prices them, the customer approves.
+    // Demo stores and riders for testing the apps (php artisan demo:seed / demo:advance).
+    // Never turn this on in production.
+    'demo' => [
+        'enabled' => (bool) env('DEMO_DATA_ENABLED', false),
+    ],
+
     'prescriptions' => [
         'enabled' => (bool) env('PRESCRIPTIONS_ENABLED', true),
         'max_files' => (int) env('PRESCRIPTION_MAX_FILES', 3),

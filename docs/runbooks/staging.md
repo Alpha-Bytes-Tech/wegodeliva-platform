@@ -68,6 +68,23 @@ Commands tab run `php artisan admin:reset-password <email> --from-env`. It signs
 everywhere and writes the audit log. Delete `SUPER_ADMIN_PASSWORD` again afterwards. On a machine
 with a terminal, run it without `--from-env` and it asks for the password instead.
 
+### Demo stores for testing (staging only)
+`php artisan demo:seed` creates five test stores around Yaba and UNILAG, open all day: Demo Kitchen
+(food, with required and optional extras), Demo Grocery (stock counts), Demo Pharmacy (one
+prescription-only item), Demo Home Services (hourly cleaning, fixed-price haircut) and Demo Parcels
+(rates for every package type). It also adds one owner account and two riders, kept offline so the
+dispatcher never offers them jobs. The accounts use the reserved `.test` domain and toll-free 0800
+numbers, so no email or call reaches anyone. Running it again updates what it made.
+
+Until the vendor and rider apps exist, `php artisan demo:advance <order code>` plays the store and
+the rider for an order at a demo store: it takes the next step (accept, ready, rider takes the
+job, picked up, each drop-off, delivered; prices a prescription; confirms, starts and completes a
+booking). Add `--all` to keep going until the order is finished or waiting on the customer. It
+goes through the same code the apps will, so pushes, live updates and money move as for real.
+
+Both commands refuse to run unless `DEMO_DATA_ENABLED=true` is set. **Never set it on
+production.** Run them from the Commands tab, then remove the stores before launch (Phase 7).
+
 ### Later
 - Done 2026-11-24: the app now runs in the EU environment, next to the database (eu-central-1).
 - Scale to zero is on: fine for staging; turn it off for launch.
