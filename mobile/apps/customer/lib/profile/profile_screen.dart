@@ -5,6 +5,8 @@ import 'package:wegodeliva_core/wegodeliva_core.dart';
 import 'package:wegodeliva_ui/wegodeliva_ui.dart';
 
 import '../account/inbox_screen.dart';
+import '../chat/chat_repository.dart';
+import '../chat/chat_screen.dart';
 import '../account/profile_screens.dart';
 import '../account/support_screens.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -25,6 +27,9 @@ class ProfileScreen extends ConsumerWidget {
     final installed = ref.watch(appConfigProvider).appVersion;
     final account = ref.watch(accountProvider).value;
     final unread = ref.watch(inboxProvider).value?.unread ?? 0;
+    final unreadChats =
+        ref.watch(chatsProvider).value?.fold<int>(0, (n, c) => n + c.unread) ??
+        0;
     final referrals = settings?.features['referrals'] ?? false;
 
     return Scaffold(
@@ -61,6 +66,18 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
             ),
+          ListTile(
+            leading: Badge(
+              isLabelVisible: unreadChats > 0,
+              label: Text('$unreadChats'),
+              child: const Icon(Icons.chat_bubble_outline),
+            ),
+            title: Text(l10n.messages),
+            subtitle: unreadChats > 0
+                ? Text(l10n.unreadCount(unreadChats))
+                : null,
+            onTap: () => context.push(ChatRoutes.list),
+          ),
           ListTile(
             leading: Badge(
               isLabelVisible: unread > 0,

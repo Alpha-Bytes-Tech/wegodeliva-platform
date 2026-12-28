@@ -9,6 +9,7 @@ import 'package:customer_app/checkout/checkout_repository.dart';
 import 'package:customer_app/checkout/payment_screen.dart';
 import 'package:customer_app/catalogue/catalogue_providers.dart';
 import 'package:customer_app/catalogue/catalogue_repository.dart';
+import 'package:customer_app/chat/chat_repository.dart';
 import 'package:customer_app/discover/product_screen.dart';
 import 'package:customer_app/location/delivery_location.dart';
 import 'package:customer_app/parcels/parcel_repository.dart';
@@ -21,6 +22,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wegodeliva_core/wegodeliva_core.dart';
 
 import 'fake_catalogue.dart';
+import 'fake_chat.dart';
 import 'fake_account.dart';
 import 'fake_checkout.dart';
 import 'fake_orders.dart';
@@ -148,6 +150,7 @@ class Harness {
        orders = FakeOrdersRepository(),
        account = FakeAccountRepository(),
        parcels = FakeParcelRepository(),
+       chats = FakeChatRepository(),
        bookings = FakeBookingRepository(),
        live = FakeLiveSource(),
        storage = InMemoryTokenStorage(token),
@@ -185,6 +188,7 @@ class Harness {
         ordersRepositoryProvider.overrideWithValue(orders),
         accountRepositoryProvider.overrideWithValue(account),
         parcelRepositoryProvider.overrideWithValue(parcels),
+        chatRepositoryProvider.overrideWithValue(chats),
         bookingRepositoryProvider.overrideWithValue(bookings),
         photoPickerProvider.overrideWithValue(({bool camera = false}) async {
           return pickedPhotos.isEmpty ? null : pickedPhotos.removeAt(0);
@@ -219,6 +223,7 @@ class Harness {
   final FakeOrdersRepository orders;
   final FakeAccountRepository account;
   final FakeParcelRepository parcels;
+  final FakeChatRepository chats;
   final FakeBookingRepository bookings;
   final List<PickedPhoto> pickedPhotos = [];
   final List<String> uploaded = [];

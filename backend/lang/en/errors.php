@@ -69,6 +69,8 @@ return [
     'uploads_unavailable' => 'Uploads are not available right now. Please try again later.',
     'realtime_unavailable' => 'Live updates are not available right now.',
     'order_finished' => 'This order is finished.',
+    'chat_closed' => 'This chat is closed. You can still read it.',
+    'chat_no_rider' => 'A rider has not been assigned yet.',
     'places_unavailable' => 'Address search is not available right now. Move the map pin to your address instead.',
     'place_not_found' => 'We could not find that place. Please choose another or use the map pin.',
     'password_incorrect' => 'That password is not correct.',

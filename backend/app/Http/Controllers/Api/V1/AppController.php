@@ -56,6 +56,7 @@ class AppController extends Controller
                 'max_tip' => Money::of((int) $w['pricing']['max_tip_kobo']),
                 'parcel_max_stops' => (int) $w['parcels']['max_stops'],
                 'ticket_photos' => (int) $w['app']['max_ticket_photos'],
+                'chat_message_length' => (int) $w['chat']['max_length'],
             ],
             // Shown before a booking is paid for (spec 09 §9.9 "cancellation policy").
             'booking_cancellation' => [

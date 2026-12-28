@@ -4,6 +4,8 @@
 // Payloads carry only ids and short text: no addresses or phone numbers.
 return [
     'customer' => [
+        'chat_message' => ['title' => 'New message from :name', 'body' => 'About order :code. Tap to reply.'],
+        'support_reply' => ['title' => 'WeGoDeliva Support replied', 'body' => 'Tap to read the reply.'],
         'order_placed' => ['title' => 'Order received', 'body' => ':vendor has your order :code.'],
         'order_scheduled' => ['title' => 'Order scheduled', 'body' => 'Order :code from :vendor is booked for :time.'],
         'order_accepted' => ['title' => 'Being prepared', 'body' => ':vendor is preparing order :code. Ready in about :minutes min.'],
@@ -26,6 +28,7 @@ return [
         'referral_reward' => ['title' => 'Referral reward', 'body' => 'You earned :amount because a friend you invited placed their first order.'],
     ],
     'vendor' => [
+        'chat_message' => ['title' => 'New message from :name', 'body' => 'About order :code. Tap to reply.'],
         'new_order' => ['title' => 'New order :code', 'body' => ':items item(s), :total. Open to accept.'],
         'new_booking' => ['title' => 'New booking :code', 'body' => ':service for :time. Open to confirm or decline.'],
         'booking_reminder' => ['title' => 'Booking coming up', 'body' => 'Booking :code is at :time.'],
@@ -44,6 +47,7 @@ return [
         'payout_rejected' => ['title' => 'Payout declined', 'body' => 'Your payout of :amount was declined: :reason'],
     ],
     'rider' => [
+        'chat_message' => ['title' => 'New message from :name', 'body' => 'About order :code. Tap to reply.'],
         'job_assigned' => ['title' => 'New job :code', 'body' => 'Pick up from :vendor.'],
         'order_ready' => ['title' => 'Ready for pickup', 'body' => 'Order :code is ready at :vendor.'],
         'job_cancelled' => ['title' => 'Job :code cancelled', 'body' => 'You do not need to deliver this order.'],

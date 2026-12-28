@@ -992,5 +992,57 @@
         "type": "String"
       }
     }
+  },
+  "chat": "Chat",
+  "messages": "Messages",
+  "chatClosed": "This chat is closed. You can still read it.",
+  "chatWithStore": "Chat with the store",
+  "chatWithProvider": "Chat with the provider",
+  "chatWithOperator": "Chat with the operator",
+  "chatWithRider": "Chat with your rider",
+  "chatWithSupport": "Chat with support",
+  "chatWithSupportHelp": "Message the WeGoDeliva team in the app.",
+  "earlierMessages": "Show earlier messages",
+  "messageRemoved": "This message was removed.",
+  "noChats": "No messages yet",
+  "noChatsMessage": "Chats with stores, riders and support show here. Start one from an order or from Help.",
+  "noMessagesYet": "No messages yet",
+  "orderChatHelp": "Ask about your order here. The chat closes 24 hours after the order ends.",
+  "supportChatHelp": "Tell us how we can help. We'll reply here.",
+  "orderCodeLabel": "Order {code}",
+  "@orderCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "photoMessage": "Photo",
+  "photoNotLoaded": "The photo could not be loaded",
+  "storeChat": "Chat with a store",
+  "riderChat": "Chat with a rider",
+  "supportChat": "Chat with support",
+  "seen": "Seen",
+  "sendMessage": "Send message",
+  "sendPhoto": "Send a photo",
+  "writeMessage": "Write a message",
+  "youSaidAt": "You, {time}",
+  "@youSaidAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "someoneSaidAt": "{name}, {time}",
+  "@someoneSaidAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

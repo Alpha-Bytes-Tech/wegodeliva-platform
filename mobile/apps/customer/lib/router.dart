@@ -9,6 +9,7 @@ import 'account/referrals_screen.dart';
 import 'account/support_screens.dart';
 import 'addresses/address_form_screen.dart';
 import 'bookings/book_service_screen.dart';
+import 'chat/chat_screen.dart';
 import 'addresses/addresses_screen.dart';
 import 'cart/cart_screen.dart';
 import 'checkout/checkout_screen.dart';
@@ -166,6 +167,11 @@ final routerProvider = Provider<GoRouter>(
         path: AddressRoutes.edit,
         builder: (_, state) =>
             AddressFormScreen(existing: state.extra as SavedAddress?),
+      ),
+      GoRoute(path: ChatRoutes.list, builder: (_, _) => const ChatsScreen()),
+      GoRoute(
+        path: '/chats/:id',
+        builder: (_, state) => ChatScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: ParcelRoutes.create,

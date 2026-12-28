@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:wegodeliva_core/wegodeliva_core.dart';
 import 'package:wegodeliva_ui/wegodeliva_ui.dart';
 
+import '../chat/chat_screen.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../update/update_gate.dart';
 import 'account_repository.dart';
@@ -58,6 +59,12 @@ class SupportScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.supportTitle)),
       body: ListView(
         children: [
+          ListTile(
+            leading: const Icon(Icons.support_agent),
+            title: Text(l10n.chatWithSupport),
+            subtitle: Text(l10n.chatWithSupportHelp),
+            onTap: () => openSupportChat(context, ref),
+          ),
           if (whatsapp != null && whatsapp.isNotEmpty)
             ListTile(
               leading: const Icon(Icons.chat_outlined),

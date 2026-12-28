@@ -100,6 +100,7 @@ class AppServiceProvider extends ServiceProvider
         // Handover code tries per user, on top of the three-attempt lock per order.
         RateLimiter::for('handover', fn (Request $request) => Limit::perMinute(10)->by('handover:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
 
+        RateLimiter::for('chat', fn (Request $request) => Limit::perMinute($cfg('chat.messages_per_minute'))->by('chat:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
         RateLimiter::for('realtime', fn (Request $request) => Limit::perMinute(30)->by('realtime:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
 
         RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute(600)->by('webhooks:'.$request->ip()));

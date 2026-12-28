@@ -15,6 +15,7 @@ import '../checkout/payment_screen.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../update/update_gate.dart';
 import 'order_controller.dart';
+import '../chat/chat_screen.dart';
 import '../shell/format.dart';
 import 'order_status.dart';
 import 'orders_repository.dart';
@@ -146,6 +147,19 @@ class _OrderDetails extends ConsumerWidget {
               : order.store.subtitle,
           phone: order.isFinished ? null : order.vendorPhone,
         ),
+        if (_chatOpen(order))
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: WgdSpacing.md),
+            child: OrderChatButtons(
+              orderCode: order.code,
+              showRider: order.riderName != null,
+              storeLabel: order.isBooking
+                  ? l10n.chatWithProvider
+                  : order.isParcel
+                  ? l10n.chatWithOperator
+                  : null,
+            ),
+          ),
         if (order.isDelivery && !order.isParcel && order.dropOff.title != null)
           ListTile(
             leading: const Icon(Icons.place_outlined),
@@ -900,4 +914,13 @@ Future<void> orderAgain(
     );
   }
   unawaited(router.push(CheckoutRoutes.cart));
+}
+
+/// Order chats stay open until 24 hours after the order ends (spec 09 "Chat"); the server has
+/// the final say.
+bool _chatOpen(CustomerOrder order) {
+  if (!order.isFinished) return true;
+  final ended = order.deliveredAt;
+  return ended != null &&
+      DateTime.now().difference(ended) < const Duration(hours: 24);
 }

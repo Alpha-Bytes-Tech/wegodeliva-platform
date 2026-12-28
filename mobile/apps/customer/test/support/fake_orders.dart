@@ -242,6 +242,7 @@ class FakeLiveSource implements OrderLiveSource {
     LiveAccess access, {
     required void Function() onUpdate,
     required void Function() onLost,
+    List<String> events = const ['order_updated'],
   }) {
     watching.add(access.topic);
     _listeners[access.topic] = (onUpdate: onUpdate, onLost: onLost);
