@@ -90,6 +90,8 @@ Last updated: 2026-12-27
 - Owner (push notifications): `FIREBASE_CREDENTIALS_BASE64` is in Laravel Cloud (checked 2026-12-28: project `we-go-deliva`). Still to do: in the Firebase console add the Android app `com.wegodeliva.customerapp.staging` and save its `google-services.json` as the GitHub secret `GOOGLE_SERVICES_JSON_CUSTOMER_STAGING` (runbook: staging.md).
 - Owner: queue worker on Laravel Cloud (needed from 2.8: every notification goes through the queue), Brevo (domain DNS + SMTP key), removing Supabase secrets from the Vercel project, deleting `SUPER_ADMIN_PASSWORD` from Laravel Cloud.
 
+- 2026-12-28 — **Card payment checked on a phone** (order SE6R3AWS, Paystack test card): the server verified reference, amount and currency with Paystack and placed the order. Two gaps found: the return link landed on wegodeliva.com (no App Links file yet), and no webhook arrived (none set in the dashboard). Added `/payment/return` on the API: a page whose button (automatic on Android) opens the app via `wegodeliva://app/payment/return`, pinned to `PAYMENT_RETURN_APP_PACKAGE` on Android. The customer app now uses `singleTask`, so a link brings back the running app and closes the payment browser instead of starting a second copy.
+
 ## Next
 
 1. Before launch: turn off scale-to-zero on Laravel Cloud.
@@ -106,6 +108,8 @@ Last updated: 2026-12-27
 - **Transactional email provider (S4)**: account + API key; SPF/DKIM/DMARC on wegodeliva.com. Until then OTP emails only work locally (Mailpit).
 - **Firebase**: add the team as editor on the existing project (FCM only).
 - **Google / Apple sign-in**: OAuth client IDs (Google Cloud console; Apple Services ID) — set `GOOGLE_CLIENT_IDS` / `APPLE_CLIENT_IDS`.
+
+**Staging card payments (owner):** set `PAYMENT_CALLBACK_URL` and `PAYMENT_RETURN_APP_PACKAGE` in Laravel Cloud, and the test webhook URLs in the Paystack and Flutterwave dashboards (`docs/runbooks/staging.md`, "Card payments").
 
 **Questions for the owner**
 - Admin "permissions per role" (spec 12.2): fixed in code (ADR 0009) unless you want admins to edit them at runtime.

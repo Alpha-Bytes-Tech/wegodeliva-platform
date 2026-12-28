@@ -72,6 +72,17 @@
 	<string>WeGoDeliva uses your location to show stores near you and to set your delivery address.</string>
 	<key>FlutterDeepLinkingEnabled</key>
 	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.wegodeliva.payment-return</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>wegodeliva</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose a profile photo or add photos to a problem report.</string>
 	<key>NSCameraUsageDescription</key>
