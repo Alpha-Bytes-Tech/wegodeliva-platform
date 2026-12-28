@@ -22,6 +22,7 @@ class CustomerApp extends ConsumerWidget {
       darkTheme: WgdTheme.dark(),
       themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
+      scaffoldMessengerKey: ref.watch(scaffoldMessengerKeyProvider),
       builder: (context, child) => PushTapHandler(
         child: UpdateGate(child: child ?? const SizedBox.shrink()),
       ),

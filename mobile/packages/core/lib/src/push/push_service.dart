@@ -11,6 +11,19 @@ import '../logging/app_logger.dart';
 /// The Firebase config file is never committed: CI writes `google-services.json` from a
 /// secret (mobile/README.md). A build without it has no push, and [FirebasePushService.start]
 /// then returns [NoopPushService] so the rest of the app is unaffected.
+/// A push that arrived while the app was open (Android and iOS do not show those).
+class PushMessage {
+  const PushMessage({
+    required this.title,
+    required this.body,
+    this.data = const {},
+  });
+
+  final String title;
+  final String body;
+  final Map<String, String> data;
+}
+
 abstract interface class PushService {
   /// False when this build has no push (no Firebase config, or an unsupported platform).
   bool get enabled;
@@ -24,6 +37,9 @@ abstract interface class PushService {
 
   /// The `data` of each notification the user tapped, including the one that opened the app.
   Stream<Map<String, String>> get taps;
+
+  /// Pushes that arrive while the app is in the foreground, for the app to show itself.
+  Stream<PushMessage> get foreground;
 
   /// Invalidates this install's token, so pushes for the previous account stop (sign-out).
   Future<void> deleteToken();
@@ -43,6 +59,9 @@ class NoopPushService implements PushService {
 
   @override
   Stream<Map<String, String>> get taps => const Stream.empty();
+
+  @override
+  Stream<PushMessage> get foreground => const Stream.empty();
 
   @override
   Future<void> deleteToken() async {}
@@ -116,6 +135,17 @@ class FirebasePushService implements PushService {
     }
     yield* _taps.stream;
   }
+
+  @override
+  Stream<PushMessage> get foreground => FirebaseMessaging.onMessage
+      .where((m) => m.notification != null)
+      .map(
+        (m) => PushMessage(
+          title: m.notification?.title ?? '',
+          body: m.notification?.body ?? '',
+          data: m.data.map(_asStringEntry),
+        ),
+      );
 
   @override
   Future<void> deleteToken() async {

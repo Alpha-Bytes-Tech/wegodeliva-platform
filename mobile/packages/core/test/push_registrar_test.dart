@@ -27,6 +27,9 @@ class FakePush implements PushService {
   Stream<Map<String, String>> get taps => const Stream.empty();
 
   @override
+  Stream<PushMessage> get foreground => const Stream.empty();
+
+  @override
   Future<void> deleteToken() async => deletes++;
 }
 
