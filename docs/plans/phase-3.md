@@ -194,3 +194,15 @@ and unit and widget tests for cart, checkout and tracking.
 - **Customer app** (`lib/chat/`): chat screen with newest at the bottom, "Show earlier messages", photos, "Seen" on the last message the other side read, and a read-only notice when closed. It is live over Realtime while open (falls back to reading every 10 s). Opened from an order ("Chat with the store / provider / operator", and "Chat with your rider" once assigned), from Help ("Chat with support"), from Profile → Messages (unread counts), and from a chat push.
 - **Later:** the store and rider apps' chat screens (Phases 4 and 5, same API), the admin support inbox page and moderation tools (Phase 6, API ready), and hiding the push while that chat is open on screen.
 
+### 3.9 notes (pharmacy prescriptions)
+
+- **Owner decision (ADR 0015):** the customer always approves the pharmacy's price and chooses how to pay before the order is placed; a priced order waits 60 minutes.
+- **Server** (`app/Services/Orders/Prescriptions.php`):
+  - `POST /me/prescriptions` (idempotent): an open pharmacy, 1–3 files from the private `prescriptions/` upload folder, optional items (prescription-only items allowed), delivery or pickup, a note. The order waits in `awaiting_review` with no payment method, a zero subtotal and the quoted delivery fee.
+  - `POST /vendor/orders/{code}/price`: the pharmacy's lines (its products, or named items, which are VAT-exempt) and a note. The order moves to `awaiting_payment`. The vendor order list has a `review` tab.
+  - `POST /me/orders/{code}/approve-price` with a payment method: takes stock; wallet pays at once; pay on delivery is placed; card, transfer and USSD go on to the usual `/pay` flow. `price_expired` (409) after the window.
+  - Timeouts (in `orders:monitor`): no price after `PRESCRIPTION_REVIEW_TIMEOUT_MINUTES` (60), or not approved and paid within `PRESCRIPTION_APPROVE_WINDOW_MINUTES` (60) of pricing. Pushes: "Prescription sent" and "Review and pay" to the customer, a new-order alert to the pharmacy. `PRESCRIPTIONS_ENABLED`, `PRESCRIPTION_MAX_FILES` (3, also in app settings).
+  - Order details carry `prescription`: signed file links, whether priced, the pharmacy's note, the deadlines, and the payment options while waiting for approval.
+- **Customer app** (`lib/prescriptions/`): "Have a prescription?" on pharmacy store pages and "Order with a prescription" on prescription-only items open the form (photos from the camera or gallery, delivery address or pickup, a note). The order screen shows the prescription card: waiting for the pharmacy (no prices yet), then "Review and pay" with the note, the deadline and payment methods.
+- **Later:** the pharmacy's pricing screen (Phase 4, API ready), PDF upload from the app (the server accepts PDFs; the app sends photos), and coupons and tips on prescription orders.
+

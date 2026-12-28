@@ -175,7 +175,7 @@
   },
   "customer": "Customer",
   "productFailed": "Couldn't load this product.",
-  "prescriptionNeeded": "This item needs a prescription. Prescription orders arrive in a later update.",
+  "prescriptionNeeded": "This item needs a prescription. Send a photo of yours and the pharmacy will price your order.",
   "decreaseQuantity": "Decrease quantity",
   "increaseQuantity": "Increase quantity",
   "quantityLabel": "Quantity {count}",
@@ -1041,6 +1041,105 @@
         "type": "String"
       },
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionUnavailable": "This item needs a prescription. Prescription orders are not available right now.",
+  "orderWithPrescription": "Order with a prescription",
+  "havePrescription": "Have a prescription?",
+  "havePrescriptionHelp": "Send a photo and the pharmacy will price your order.",
+  "sendPrescription": "Send a prescription",
+  "prescriptionIntro": "Take a clear photo of your prescription. {store} will check it and send you a price. You approve the price before anything is charged.",
+  "@prescriptionIntro": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "pharmacyClosed": "This pharmacy is closed now. You can send a prescription when it opens.",
+  "prescriptionPhotos": "Photos ({count} of {max})",
+  "@prescriptionPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "prescriptionPhotoLabel": "Prescription photo {number}",
+  "@prescriptionPhotoLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "takePhoto": "Take a photo",
+  "choosePhoto": "Choose a photo",
+  "thisItem": "This item",
+  "prescriptionItemHint": "Ask the pharmacy for this item too.",
+  "noteForPharmacy": "Note for the pharmacy (optional)",
+  "sendToPharmacy": "Send to {store}",
+  "@sendToPharmacy": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionNoCharge": "Nothing is charged now.",
+  "priceToBeConfirmed": "The pharmacy will confirm the items and the price.",
+  "yourPrescription": "Your prescription",
+  "reviewAndPay": "Review and pay",
+  "prescriptionFiles": "{count, plural, =1{1 file sent} other{{count} files sent}}",
+  "@prescriptionFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pharmacyChecking": "{store} is checking your prescription and will send you a price.",
+  "@pharmacyChecking": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "pharmacyReplyBy": "If there is no price by {time}, the order is cancelled.",
+  "@pharmacyReplyBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pharmacyNoteLabel": "Note from the pharmacy",
+  "reviewPriceHelp": "The pharmacy priced your order at {total}. Check the items below, then choose how to pay. To decline, cancel the order.",
+  "@reviewPriceHelp": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "approveBy": "Approve by {time}, or the order is cancelled.",
+  "@approveBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "approveAndPay": "Approve and pay {total}",
+  "@approveAndPay": {
+    "placeholders": {
+      "total": {
         "type": "String"
       }
     }

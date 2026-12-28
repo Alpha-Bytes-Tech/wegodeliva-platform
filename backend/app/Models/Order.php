@@ -30,7 +30,7 @@ use Illuminate\Support\Carbon;
  * @property Fulfilment $fulfilment
  * @property OrderStatus $status
  * @property PaymentStatus $payment_status
- * @property PaymentMethod $payment_method
+ * @property PaymentMethod|null $payment_method chosen when the customer approves a prescription's price
  * @property int|null $delivery_address_id
  * @property array<string, mixed>|null $address_snapshot
  * @property int|null $distance_m
@@ -79,6 +79,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $ready_at
  * @property Carbon|null $picked_up_at
  * @property Carbon|null $delivered_at
+ * @property Carbon|null $reviewed_at when the pharmacy priced a prescription order
+ * @property string|null $pharmacy_note
  * @property Carbon|null $cancelled_at
  * @property Carbon|null $failed_at
  * @property Carbon|null $assigned_at
@@ -141,6 +143,7 @@ class Order extends Model
             'ready_at' => 'datetime',
             'picked_up_at' => 'datetime',
             'delivered_at' => 'datetime',
+            'reviewed_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'failed_at' => 'datetime',
             'assigned_at' => 'datetime',
@@ -221,6 +224,24 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class)->orderBy('id');
+    }
+
+    /** @return HasMany<OrderAttachment, $this> */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(OrderAttachment::class)->orderBy('id');
+    }
+
+    /** A pharmacy order the customer sent a prescription with (spec 01 "Pharmacy"). */
+    public function hasPrescription(): bool
+    {
+        return $this->attachments()->where('kind', OrderAttachment::PRESCRIPTION)->exists();
+    }
+
+    /** Priced by the pharmacy and waiting for the customer to approve and choose how to pay. */
+    public function awaitsPriceApproval(): bool
+    {
+        return $this->status === OrderStatus::AwaitingPayment && $this->reviewed_at !== null && $this->payment_method === null;
     }
 
     /** @return HasMany<OrderFee, $this> */

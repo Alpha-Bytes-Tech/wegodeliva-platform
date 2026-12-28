@@ -8,7 +8,9 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Customer\ApprovePriceRequest;
 use App\Http\Requests\Customer\PlaceOrderRequest;
+use App\Http\Requests\Customer\PrescriptionRequest;
 use App\Http\Requests\Customer\QuoteRequest;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
@@ -17,6 +19,7 @@ use App\Models\User;
 use App\Services\Orders\Bookings;
 use App\Services\Orders\OrderLifecycle;
 use App\Services\Orders\OrderPlacer;
+use App\Services\Orders\Prescriptions;
 use App\Services\Orders\QuoteBuilder;
 use App\Services\Orders\QuoteInput;
 use App\Services\Orders\QuoteStore;
@@ -57,6 +60,36 @@ class OrderController extends Controller
         );
 
         return (new OrderResource($this->loaded($order)))->response()->setStatusCode($created ? 201 : 200);
+    }
+
+    /**
+     * Sends a prescription to a pharmacy (spec 09 "Pharmacy prescription upload"). The order
+     * waits for the pharmacy's price; nothing is charged yet.
+     */
+    public function prescription(PrescriptionRequest $request, Prescriptions $prescriptions): JsonResponse
+    {
+        /** @var User $customer */
+        $customer = $request->user();
+        $data = $request->validated();
+        [$order, $created] = $prescriptions->submit(
+            $customer,
+            QuoteInput::fromArray($data + ['items' => []]),
+            array_values($data['attachment_paths']),
+            $data['note'] ?? null,
+            $request->idempotencyKey(),
+        );
+
+        return (new OrderResource($this->loaded($order)))->response()->setStatusCode($created ? 201 : 200);
+    }
+
+    /** Accepts the pharmacy's price and chooses how to pay (spec 09 "Review and pay"). */
+    public function approvePrice(ApprovePriceRequest $request, string $code, Prescriptions $prescriptions): OrderResource
+    {
+        /** @var User $customer */
+        $customer = $request->user();
+        $order = $prescriptions->approve($this->own($request, $code), $customer, PaymentMethod::from((string) $request->validated('payment_method')));
+
+        return new OrderResource($this->loaded($order));
     }
 
     public function index(Request $request): AnonymousResourceCollection
@@ -174,6 +207,6 @@ class OrderController extends Controller
 
     private function loaded(Order $order): Order
     {
-        return $order->load('vendor', 'items.product', 'fees', 'history', 'rider', 'reviews');
+        return $order->load('vendor', 'items.product', 'fees', 'history', 'rider', 'reviews', 'attachments', 'customer');
     }
 }

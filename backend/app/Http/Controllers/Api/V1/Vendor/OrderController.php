@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api\V1\Vendor;
 
 use App\Enums\OrderStatus;
+use App\Http\Requests\Vendor\PrescriptionPriceRequest;
 use App\Http\Resources\OrderOpsResource;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\Orders\OrderFulfilment;
+use App\Services\Orders\Prescriptions;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -18,6 +20,8 @@ class OrderController extends VendorController
     /** Inbox tabs (spec 10): new, preparing, ready, out for delivery, done. */
     private const TABS = [
         'new' => ['placed'],
+        // Prescriptions to price (spec 10 "Pharmacy review").
+        'review' => ['awaiting_review'],
         'preparing' => ['accepted'],
         'ready' => ['ready'],
         'out' => ['picked_up'],
@@ -74,6 +78,15 @@ class OrderController extends VendorController
         return $this->present($this->fulfilment->vendorCancel($this->order($vendor, $code), $this->user($request), $reason));
     }
 
+    /** Prices a prescription order; the customer then reviews and pays (spec 10 "Pharmacy review"). */
+    public function price(PrescriptionPriceRequest $request, Vendor $vendor, string $code, Prescriptions $prescriptions): OrderOpsResource
+    {
+        $this->member($request, $vendor);
+        $data = $request->validated();
+
+        return $this->present($prescriptions->price($this->order($vendor, $code), $this->user($request), array_values($data['items']), $data['note'] ?? null));
+    }
+
     public function ready(Request $request, Vendor $vendor, string $code): OrderOpsResource
     {
         $this->member($request, $vendor);
@@ -95,14 +108,14 @@ class OrderController extends VendorController
     private function order(Vendor $vendor, string $code): Order
     {
         return Order::query()->where('vendor_id', $vendor->id)->where('code', strtoupper($code))
-            // Orders waiting for payment or review are not the vendor's to see yet.
-            ->whereNotIn('status', [OrderStatus::AwaitingPayment->value])
+            // Unpaid orders are not the vendor's to see yet, except a prescription it priced.
+            ->where(fn ($q) => $q->where('status', '!=', OrderStatus::AwaitingPayment->value)->orWhereNotNull('reviewed_at'))
             ->first() ?? throw (new ModelNotFoundException)->setModel(Order::class);
     }
 
     private function present(Order $order): OrderOpsResource
     {
-        return OrderOpsResource::for($order->load('vendor', 'customer', 'rider', 'items'), 'vendor');
+        return OrderOpsResource::for($order->load('vendor', 'customer', 'rider', 'items.product', 'attachments'), 'vendor');
     }
 
     private function user(Request $request): User

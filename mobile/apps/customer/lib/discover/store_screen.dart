@@ -9,6 +9,7 @@ import '../catalogue/catalogue_providers.dart';
 import '../catalogue/models.dart';
 import '../catalogue/widgets.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../prescriptions/prescription_screen.dart';
 
 /// A store (spec 09 "Vendor page"): cover, rating, open state, delivery fee and time to the
 /// chosen location, minimum order, menu sections and products; info and reviews tabs.
@@ -172,6 +173,22 @@ class _MenuTab extends ConsumerWidget {
             ),
           ),
         ),
+        if (vendor.type == 'pharmacy' && prescriptionsEnabled(ref))
+          SliverToBoxAdapter(
+            child: Card(
+              margin: const EdgeInsets.symmetric(
+                horizontal: WgdSpacing.md,
+                vertical: WgdSpacing.xs,
+              ),
+              child: ListTile(
+                leading: const Icon(Icons.medication_outlined),
+                title: Text(l10n.havePrescription),
+                subtitle: Text(l10n.havePrescriptionHelp),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(PrescriptionRoutes.send(vendor.slug)),
+              ),
+            ),
+          ),
         if (!vendor.isOpen)
           SliverToBoxAdapter(
             child: Padding(

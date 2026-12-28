@@ -64,6 +64,15 @@ class NotificationRouter
             case 'scheduled':
                 $customer('order_scheduled', ['time' => $order->scheduled_for?->setTimezone((string) config('wegodeliva.timezone'))->format('D j M, g:i a') ?? '']);
                 break;
+            case 'awaiting_review':
+                $customer('prescription_sent');
+                $this->toVendor($order->vendor, 'prescription_received', $p, $data, urgent: true, channel: self::NEW_ORDER_CHANNEL);
+                break;
+            case 'awaiting_payment':
+                if ($event->from === 'awaiting_review') {
+                    $customer('prescription_priced', ['total' => Money::format($order->total_kobo)]);
+                }
+                break;
             case 'placed':
                 if (in_array($event->from, [null, 'awaiting_payment'], true)) {
                     $customer('order_placed');
@@ -112,7 +121,9 @@ class NotificationRouter
                 if ($event->actor !== 'customer') {
                     $customer('order_cancelled', ['reason' => $reason]);
                 }
-                if ($event->actor !== 'vendor' && ! in_array($event->from, ['awaiting_payment', 'awaiting_review'], true)) {
+                // The store hears about orders it could see: not unpaid ones, except a prescription it reviewed.
+                $seen = $event->from !== 'awaiting_payment' || $order->reviewed_at !== null;
+                if ($event->actor !== 'vendor' && $seen) {
                     $this->toVendor($order->vendor, 'order_cancelled', $p + ['reason' => $reason], $data);
                 }
                 if ($order->rider !== null) {
@@ -288,7 +299,7 @@ class NotificationRouter
             ...($order->service_fee_kobo > 0 ? ['Service fees: '.Money::format($order->service_fee_kobo)] : []),
             ...($order->tax_kobo > 0 ? ['VAT: '.Money::format($order->tax_kobo)] : []),
             ...($order->tip_kobo > 0 ? ['Tip: '.Money::format($order->tip_kobo)] : []),
-            'Total: '.Money::format($order->total_kobo).' ('.str_replace('_', ' ', $order->payment_method->value).')',
+            'Total: '.Money::format($order->total_kobo).' ('.str_replace('_', ' ', (string) $order->payment_method?->value).')',
         ];
     }
 }

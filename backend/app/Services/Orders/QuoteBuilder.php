@@ -66,6 +66,28 @@ final class QuoteBuilder
         return new BuiltQuote($input, $vendor, $price, $products, $address, $delivery, $this->payments->for($customer, $price->totalKobo));
     }
 
+    /**
+     * Checks a prescription request to a pharmacy (spec 09 "Pharmacy prescription upload"): the
+     * store is a pharmacy and open now, any chosen items are on sale (prescription-only ones
+     * included) and the address is served. Nothing is priced for good: the pharmacy does that.
+     *
+     * @return array{vendor: Vendor, products: list<Product>, lines: list<PricedLine>, address: Address|null, delivery: DeliveryQuote|null}
+     */
+    public function prescriptionRequest(User $customer, QuoteInput $input): array
+    {
+        $vendor = Vendor::query()->active()->where('uuid', $input->vendorId)->with('hours', 'vendorType', 'fees')->first()
+            ?? $this->fail('vendor_unavailable', ['vendor_id' => ['This store is not taking orders.']]);
+        if ($vendor->vendorType->slug !== 'pharmacy') {
+            $this->fail('not_a_pharmacy', ['vendor_id' => ['Only pharmacies take prescriptions.']]);
+        }
+
+        $this->checkTiming($vendor, null);
+        [$products, $lines] = $this->priceLines($vendor, $input, prescription: true);
+        [$address, $delivery] = $this->fulfilment($customer, $vendor, $input);
+
+        return ['vendor' => $vendor, 'products' => $products, 'lines' => $lines, 'address' => $address, 'delivery' => $delivery];
+    }
+
     private function checkTiming(Vendor $vendor, ?Carbon $at): void
     {
         if ($at === null) {
@@ -93,7 +115,7 @@ final class QuoteBuilder
     }
 
     /** @return array{0: list<Product>, 1: list<PricedLine>} */
-    private function priceLines(Vendor $vendor, QuoteInput $input): array
+    private function priceLines(Vendor $vendor, QuoteInput $input, bool $prescription = false): array
     {
         $byUuid = $vendor->products()
             ->whereIn('uuid', array_column($input->items, 'product_id'))
@@ -114,8 +136,8 @@ final class QuoteBuilder
             if ($product === null || ! $product->is_active) {
                 $this->fail('product_unavailable', ["items.{$i}.product_id" => ['This item is no longer available.']]);
             }
-            if ($product->requires_prescription) {
-                // The prescription upload and pharmacy review flow is not built yet.
+            if ($product->requires_prescription && ! $prescription) {
+                // Prescription-only items go through the pharmacy's review (spec 01 "Pharmacy").
                 $this->fail('prescription_required', ["items.{$i}.product_id" => ['This item needs a prescription.']]);
             }
             if ($input->fulfilment === Fulfilment::Delivery && ! $product->is_deliverable) {

@@ -145,6 +145,14 @@ return [
     ],
 
     // In-app chat (spec 03 "Chat", spec 13 "Services and chat").
+    // Pharmacy prescription orders (spec 13): the pharmacy prices them, the customer approves.
+    'prescriptions' => [
+        'enabled' => (bool) env('PRESCRIPTIONS_ENABLED', true),
+        'max_files' => (int) env('PRESCRIPTION_MAX_FILES', 3),
+        'review_timeout_minutes' => (int) env('PRESCRIPTION_REVIEW_TIMEOUT_MINUTES', 60),
+        'approve_window_minutes' => (int) env('PRESCRIPTION_APPROVE_WINDOW_MINUTES', 60),
+    ],
+
     'chat' => [
         'max_length' => (int) env('CHAT_MAX_LENGTH', 1000),
         // Order chats turn read-only this long after the order ends.

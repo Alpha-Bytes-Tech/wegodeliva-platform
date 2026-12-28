@@ -16,7 +16,11 @@ const settingsJson = {
     'features': {'parcels': true, 'referrals': false},
     'payment_methods': {'wallet': true, 'paystack': false},
     'support': {'whatsapp': '+2348012345678', 'email': 'help@example.com'},
-    'limits': {'parcel_max_stops': 4, 'chat_message_length': 500},
+    'limits': {
+      'parcel_max_stops': 4,
+      'chat_message_length': 500,
+      'prescription_max_files': 5,
+    },
     'booking_cancellation': {'free_until_hours': 12, 'late_fee_percent': 50},
     'support_categories': ['order', 'other'],
     'pages': [
@@ -81,6 +85,7 @@ void main() {
       expect(settings.onboarding.single.subtitle, 'Food to parcels');
       expect(settings.parcelMaxStops, 4);
       expect(settings.chatMessageLength, 500);
+      expect(settings.prescriptionMaxFiles, 5);
       expect(settings.freeCancelHours, 12);
       expect(settings.lateCancelFeePercent, 50);
       expect(settings.mustUpdate('1.1.9'), isTrue);
@@ -140,6 +145,7 @@ void main() {
       expect(AppSettings.fromJson(const {}).minVersion, '0.0.0');
       expect(AppSettings.fromJson(const {}).parcelMaxStops, 2);
       expect(AppSettings.fromJson(const {}).chatMessageLength, 1000);
+      expect(AppSettings.fromJson(const {}).prescriptionMaxFiles, 3);
       expect(AppSettings.fromJson(const {}).freeCancelHours, isNull);
     },
   );

@@ -27,6 +27,7 @@ import 'home/home_screen.dart';
 import 'profile/page_screen.dart';
 import 'profile/profile_screen.dart';
 import 'parcels/new_parcel_screen.dart';
+import 'prescriptions/prescription_screen.dart';
 import 'shell/app_shell.dart';
 import 'wallet/topup_screen.dart';
 import 'wallet/wallet_screen.dart';
@@ -167,6 +168,14 @@ final routerProvider = Provider<GoRouter>(
         path: AddressRoutes.edit,
         builder: (_, state) =>
             AddressFormScreen(existing: state.extra as SavedAddress?),
+      ),
+      GoRoute(
+        path: PrescriptionRoutes.path,
+        builder: (_, state) => PrescriptionScreen(
+          vendorSlug: state.pathParameters['slug']!,
+          productId: state.uri.queryParameters['product'],
+          productName: state.uri.queryParameters['name'],
+        ),
       ),
       GoRoute(path: ChatRoutes.list, builder: (_, _) => const ChatsScreen()),
       GoRoute(

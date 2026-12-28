@@ -10,6 +10,7 @@ import '../catalogue/models.dart';
 import '../catalogue/option_selection.dart';
 import '../catalogue/widgets.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../prescriptions/prescription_screen.dart';
 
 /// What "Add to cart" does: puts the selection in the cart, asking first when the cart holds
 /// another store's items. Tests can swap it.
@@ -37,6 +38,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final product = ref.watch(productProvider(widget.id));
+    final prescriptions = prescriptionsEnabled(ref);
     return product.when(
       loading: () => Scaffold(
         appBar: AppBar(),
@@ -97,7 +99,11 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                     PriceLabel(product: p),
                     RatingLabel(average: p.ratingAverage, count: p.ratingCount),
                     if (p.requiresPrescription)
-                      WgdStatusMessage.info(l10n.prescriptionNeeded),
+                      WgdStatusMessage.info(
+                        prescriptions
+                            ? l10n.prescriptionNeeded
+                            : l10n.prescriptionUnavailable,
+                      ),
                     if (!p.inStock) WgdStatusMessage.error(l10n.soldOut),
                     if (p.description != null && p.description!.isNotEmpty) ...[
                       const SizedBox(height: WgdSpacing.sm),
@@ -173,24 +179,40 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                         ),
                         const SizedBox(width: WgdSpacing.md),
                         Expanded(
-                          child: WgdPrimaryButton(
-                            label: l10n.addToCart(
-                              Money.ofKobo(selection.totalKobo).formatted,
-                            ),
-                            onPressed: !p.inStock || p.requiresPrescription
-                                ? null
-                                : () {
-                                    if (!selection.isValid) {
-                                      setState(() => _showMissing = true);
-                                      return;
-                                    }
-                                    ref.read(addToCartProvider)(
-                                      context,
-                                      ref,
-                                      selection,
-                                    );
-                                  },
-                          ),
+                          child: p.requiresPrescription
+                              ? WgdPrimaryButton(
+                                  label: l10n.orderWithPrescription,
+                                  onPressed:
+                                      !p.inStock ||
+                                          p.vendorSlug == null ||
+                                          !prescriptions
+                                      ? null
+                                      : () => context.push(
+                                          PrescriptionRoutes.send(
+                                            p.vendorSlug!,
+                                            productId: p.id,
+                                            name: p.name,
+                                          ),
+                                        ),
+                                )
+                              : WgdPrimaryButton(
+                                  label: l10n.addToCart(
+                                    Money.ofKobo(selection.totalKobo).formatted,
+                                  ),
+                                  onPressed: !p.inStock
+                                      ? null
+                                      : () {
+                                          if (!selection.isValid) {
+                                            setState(() => _showMissing = true);
+                                            return;
+                                          }
+                                          ref.read(addToCartProvider)(
+                                            context,
+                                            ref,
+                                            selection,
+                                          );
+                                        },
+                                ),
                         ),
                       ],
                     ),

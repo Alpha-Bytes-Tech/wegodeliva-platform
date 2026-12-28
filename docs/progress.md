@@ -69,6 +69,8 @@ Last updated: 2026-12-27
 
 - 2026-12-28 — **Milestone 3.8, chat**: server chat for orders (customer ↔ store, customer ↔ rider) and support, open until 24 h after the order ends, live on Supabase Realtime with read receipts and push; customer app chat screens from orders, Help, Profile → Messages and notifications. API ready for the store, rider and admin apps.
 
+- 2026-12-28 — **Milestone 3.9, pharmacy prescriptions**: send prescription photos to a pharmacy, the pharmacy prices the order (API; its screen comes in Phase 4), the customer reviews the price and chooses how to pay (ADR 0015), with 60-minute review and approval windows.
+
 ## In progress
 
 - Owner: turn on the scheduler in Laravel Cloud (needed from 2.4 for scheduled orders; from 2.5 for payment timeouts and reconciliation; from 2.6 for store timeouts and order alerts; from 2.9b for booking timeouts, reminders and auto-confirmation).
@@ -85,7 +87,7 @@ Last updated: 2026-12-27
 1. Before launch: turn off scale-to-zero on Laravel Cloud.
 2. Before launch: publish `assetlinks.json` and `apple-app-site-association` on wegodeliva.com for App Links / Universal Links.
 3. Phase 1 leftovers: admin TOTP; iOS flavour schemes + privacy manifest + Sign in with Apple capability (needs a Mac); FCM wiring once Firebase access is granted; OpenAPI generation for the API; `X-App-Version` / 426 check; move CI and code to Flutter 3.48 (`material.dart` deprecation) in its own PR.
-4. Phase 3 — next milestone 3.9 (see the plan). The customer app now covers ADR 0012's phone re-confirmation and "set a password"; the vendor and rider apps still need them in Phases 4 and 5.
+4. Phase 3 — all milestones built; next, check the phase's "done when" on staging and a phone, then Phase 4 (vendor app and portal, including the pharmacy pricing screen). The customer app now covers ADR 0012's phone re-confirmation and "set a password"; the vendor and rider apps still need them in Phases 4 and 5.
 
 ## Blockers / owner actions
 
