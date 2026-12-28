@@ -74,6 +74,7 @@ class AuthController extends Notifier<AuthState> {
       final user = await ref.read(authRepositoryProvider).me();
       _failedAttempts = 0;
       state = SignedIn(user);
+      _registerPush();
     } on ApiException catch (e) {
       if (e.statusCode == 401 || e.statusCode == 403) {
         _failedAttempts = 0;
@@ -105,6 +106,7 @@ class AuthController extends Notifier<AuthState> {
     _cancelRetry();
     await ref.read(tokenStorageProvider).write(session.token);
     state = SignedIn(session.user);
+    _registerPush();
   }
 
   /// The signed-in user's details changed (e.g. a profile edit): show the new ones.
@@ -119,11 +121,14 @@ class AuthController extends Notifier<AuthState> {
     _failedAttempts = 0;
     await ref.read(tokenStorageProvider).clear();
     state = const SignedOut();
+    await ref.read(pushRegistrarProvider).unregister(sessionValid: false);
   }
 
   /// Revokes the token on the server (best effort) and forgets it locally.
   Future<void> signOut() async {
     _cancelRetry();
+    // While the token still works, so the server stops pushing to this phone.
+    await ref.read(pushRegistrarProvider).unregister(sessionValid: true);
     try {
       await ref.read(authRepositoryProvider).logout();
     } on ApiException catch (e) {
@@ -132,6 +137,9 @@ class AuthController extends Notifier<AuthState> {
     await ref.read(tokenStorageProvider).clear();
     state = const SignedOut();
   }
+
+  /// Registers this install for push in the background; it never blocks or fails sign-in.
+  void _registerPush() => unawaited(ref.read(pushRegistrarProvider).register());
 
   void _cancelRetry() {
     _retryTimer?.cancel();

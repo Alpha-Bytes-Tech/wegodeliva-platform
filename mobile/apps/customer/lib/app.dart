@@ -4,6 +4,7 @@ import 'package:wegodeliva_auth/wegodeliva_auth.dart';
 import 'package:wegodeliva_ui/wegodeliva_ui.dart';
 
 import 'l10n/generated/app_localizations.dart';
+import 'push/push_tap_handler.dart';
 import 'router.dart';
 import 'settings/theme_mode.dart';
 import 'update/update_gate.dart';
@@ -21,8 +22,9 @@ class CustomerApp extends ConsumerWidget {
       darkTheme: WgdTheme.dark(),
       themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) =>
-          UpdateGate(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => PushTapHandler(
+        child: UpdateGate(child: child ?? const SizedBox.shrink()),
+      ),
       localizationsDelegates: const [
         ...AppLocalizations.localizationsDelegates,
         AuthLocalizations.delegate,

@@ -4,6 +4,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push (FCM): the Firebase config is never committed (CLAUDE.md §4). CI writes it to
+// src/<flavour>/google-services.json from a secret; a build without it simply has no push.
+if (listOf("dev", "staging", "prod").any { file("src/$it/google-services.json").exists() }) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     // Must stay com.wegodeliva.customerapp: the Play Store listing already uses this ID (CLAUDE.md §5 Phase 7).
     namespace = "com.wegodeliva.customerapp"
