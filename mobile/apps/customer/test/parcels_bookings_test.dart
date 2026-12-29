@@ -89,6 +89,46 @@ void main() {
       expect(find.byType(OrderPlacedScreen), findsOneWidget);
     });
 
+    testWidgets(
+      'will not go on with a drop-off in the same place as the pickup',
+      (tester) async {
+        final h = await signedIn(tester);
+        await go(tester, h, '/parcel/new');
+        await tapOn(tester, find.text('Documents'));
+        await tester.enterText(find.widgetWithText(TextField, 'Weight'), '1');
+        await tapOn(tester, find.text('Continue'));
+
+        await chooseAddress(tester, 0, 'Home');
+        await chooseAddress(tester, 0, 'Home');
+        await tester.enterText(
+          find.widgetWithText(TextFormField, "Recipient's name"),
+          'Bola',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Phone number').last,
+          '08031112222',
+        );
+        await tapText(tester, 'Continue');
+        expect(
+          find.text(
+            'This drop-off is in the same place as the stop before it. '
+            'Check the map pin of each address.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('See prices'), findsNothing);
+
+        // Choosing another place clears it and moves on.
+        await tester.ensureVisible(find.textContaining('1 Test Street').last);
+        await tapOn(tester, find.textContaining('1 Test Street').last);
+        await tapOn(tester, find.text('Office').last);
+        expect(find.textContaining('same place'), findsNothing);
+        await tapText(tester, 'Continue');
+        expect(find.text('See prices'), findsOneWidget);
+        expect(h.parcels.optionCalls, isEmpty);
+      },
+    );
+
     testWidgets('adds and removes drop-offs up to the limit', (tester) async {
       final h = await signedIn(tester);
       await go(tester, h, '/parcel/new');

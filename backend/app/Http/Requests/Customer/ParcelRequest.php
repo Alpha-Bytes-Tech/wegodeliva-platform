@@ -4,7 +4,9 @@ namespace App\Http\Requests\Customer;
 
 use App\Http\Requests\ApiRequest;
 use App\Rules\NigerianMobile;
+use App\Support\Geo;
 use App\Support\PhoneNumber;
+use Illuminate\Validation\Validator;
 
 /**
  * A parcel to price (spec 09 §9.6): package type, the pickup then the drop-offs, size and
@@ -37,6 +39,32 @@ class ParcelRequest extends ApiRequest
             'payer' => ['required', 'in:sender,recipient'],
             'scheduled_for' => ['nullable', 'date'],
         ];
+    }
+
+    /** @return list<callable(Validator): void> */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+            // Each stop must be somewhere else than the one before it, or the route (and the
+            // price) is wrong: usually a map pin left where the address form started.
+            $min = (int) config('wegodeliva.parcels.min_stop_distance_m');
+            /** @var list<array{lat: float|int|string, lng: float|int|string}> $stops */
+            $stops = array_values((array) $this->input('stops'));
+            for ($i = 1, $n = count($stops); $i < $n; $i++) {
+                $metres = Geo::distanceMeters(
+                    (float) $stops[$i - 1]['lat'], (float) $stops[$i - 1]['lng'],
+                    (float) $stops[$i]['lat'], (float) $stops[$i]['lng'],
+                );
+                if ($metres < $min) {
+                    $validator->errors()->add("stops.{$i}", $i === 1
+                        ? 'The drop-off is in the same place as the pickup. Check the map pin of each address.'
+                        : 'This drop-off is in the same place as the stop before it. Check the map pin of each address.');
+                }
+            }
+        }];
     }
 
     protected function prepareForValidation(): void

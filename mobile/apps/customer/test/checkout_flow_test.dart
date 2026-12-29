@@ -347,6 +347,21 @@ void main() {
         await tester.pumpAndSettle();
         await tapOn(tester, find.text('Hostel'));
         await tapOn(tester, find.text('Save address'));
+        // The pin is still where the form started: place it first.
+        expect(
+          find.text(
+            'Put the pin on this address first: search for it, move the map, '
+            'or use your location.',
+          ),
+          findsOneWidget,
+        );
+        expect(h.addresses.created, isEmpty);
+        await tester.ensureVisible(find.text('move pin'));
+        await tester.tap(find.text('move pin'));
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Put the pin'), findsNothing);
+        await tapOn(tester, find.text('Save address'));
 
         final sent = h.addresses.created.single;
         expect(sent['line1'], '12 Akoka Road');
@@ -400,6 +415,20 @@ void main() {
         expect(find.text('Yaba, Lagos'), findsOneWidget);
       },
     );
+
+    testWidgets('using my location places the pin', (tester) async {
+      final h = await signedIn(tester);
+      await go(tester, h, '/addresses/new');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Landmark'),
+        'Opposite the blue gate',
+      );
+      await tester.tap(find.byTooltip('Use my location'));
+      await tester.pumpAndSettle();
+      await tapOn(tester, find.text('Save address'));
+      expect(find.textContaining('Put the pin'), findsNothing);
+      expect(h.addresses.created, hasLength(1));
+    });
 
     testWidgets('searches for a place and moves the pin there', (tester) async {
       final h = await signedIn(tester);

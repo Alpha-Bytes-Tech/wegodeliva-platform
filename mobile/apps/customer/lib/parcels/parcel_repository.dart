@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wegodeliva_core/wegodeliva_core.dart';
 
@@ -24,6 +25,33 @@ class PackageType {
 }
 
 /// One stop of a parcel being prepared: where, and who to meet there.
+/// Consecutive stops closer than this are the same place; the server refuses them too
+/// (`wegodeliva.parcels.min_stop_distance_m`).
+const sameSpotMetres = 100.0;
+
+/// Straight-line distance in metres between two points (haversine).
+double metresBetween(double lat1, double lng1, double lat2, double lng2) {
+  const earth = 6371000.0;
+  double rad(double d) => d * math.pi / 180;
+  final dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+  final a =
+      math.pow(math.sin(dLat / 2), 2) +
+      math.cos(rad(lat1)) *
+          math.cos(rad(lat2)) *
+          math.pow(math.sin(dLng / 2), 2);
+  return 2 * earth * math.asin(math.sqrt(a));
+}
+
+/// Index of the first stop in the same place as the stop before it, or null.
+int? sameSpotStop(List<StopDraft> stops) {
+  for (var i = 1; i < stops.length; i++) {
+    final a = stops[i - 1].address, b = stops[i].address;
+    if (a == null || b == null) continue;
+    if (metresBetween(a.lat, a.lng, b.lat, b.lng) < sameSpotMetres) return i;
+  }
+  return null;
+}
+
 class StopDraft {
   const StopDraft({
     this.address,
